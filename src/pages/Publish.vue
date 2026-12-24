@@ -45,7 +45,7 @@
         <div v-if="videoFile && !sending && videoResumeAvailable" class="pub-video-resume">有未完成的上传，点击「发布」继续上传</div>
       </template>
 
-      <div class="pub-image-hint">{{ uploadHint }}</div>
+      <div v-if="uploadHint" class="pub-image-hint">{{ uploadHint }}</div>
       <label class="pub-meta-row"><span class="pub-meta-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>添加地点</span><input v-model.trim="locationName" maxlength="100" placeholder="例如：上海 · 徐汇"></label>
       <div v-if="error" class="form-error">{{error}}</div>
       <div class="pub-footnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z"/><path d="m8.5 12 2.4 2.4 4.7-5"/></svg>友善表达，让分享更自在。</div>
@@ -68,7 +68,7 @@ const POST_TYPES = {
   video: {
     title: '视频发布',
     placeholder: '给视频配句话（可选）…',
-    uploadHint: '视频最多 1 个，支持 MP4 / WebM · 不超过 50MB · 超过 30MB 自动分片'
+    uploadHint: ''
   }
 };
 export default {
