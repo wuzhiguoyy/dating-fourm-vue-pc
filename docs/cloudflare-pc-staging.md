@@ -15,6 +15,8 @@ The Cloudflare Worker serves the browser static files from Workers Static Assets
 
 `UPSTREAM_ORIGIN` is an HTTPS origin configured in the Cloudflare Worker's **Variables and Secrets** settings. It is intentionally not committed to this public repository.
 
+`keep_vars` is enabled in `wrangler.jsonc` so a Wrangler deployment from Git keeps this dashboard-managed plaintext variable instead of removing it.
+
 ## Files
 
 - `wrangler.jsonc` — Worker name, entry point, static assets and `run_worker_first` routes

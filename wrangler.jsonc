@@ -2,6 +2,7 @@
   "name": "dating-fourm-vue-pc",
   "main": "worker/cloudflare.mjs",
   "compatibility_date": "2026-12-24",
+  "keep_vars": true,
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
