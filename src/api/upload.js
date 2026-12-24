@@ -9,8 +9,8 @@ const MULTIPART_CONCURRENCY = 3;
 const UPLOAD_IDLE_TIMEOUT_MS = 5 * 60 * 1000;
 const UPLOAD_API_BASE = (() => {
   const value = typeof window !== 'undefined' ? window.__SOULMDO_UPLOAD_API_BASE__ : undefined;
-  if (value === '') return '';
-  return String(value || '/upload-api').replace(/\/+$/, '');
+  if (value === undefined) return '';
+  return String(value).replace(/\/+$/, '');
 })();
 
 function uploadResumeKey(file) {
@@ -245,7 +245,7 @@ async function uploadPythonParts({ uploadId, partSizeBytes, totalParts, uploaded
   const completed = await pythonRequest('/api/v1/uploads/' + encodeURIComponent(uploadId) + '/complete', {
     method: 'POST', body: { parts }, timeout: 30 * 60 * 1000, fallback: '完成上传没有成功，请稍后重试'
   });
-  const asset = await pythonRequest('/api/v1/upload-assets/' + encodeURIComponent(uploadId), {
+  const asset = await pythonRequest('/api/v1/uploads/assets/' + encodeURIComponent(uploadId), {
     fallback: '读取上传结果失败，请稍后重试'
   });
   if (!asset?.available || !asset.url) throw new Error('上传已完成，但暂时没有可读地址，请稍后重试');
@@ -296,7 +296,7 @@ async function uploadVideoWithPython(file, purpose, onProgress) {
           }
         }
       } else if (['PENDING_SYNC', 'SYNCING', 'COMPLETED'].includes(status?.status)) {
-        const asset = await pythonRequest('/api/v1/upload-assets/' + encodeURIComponent(saved.mediaId), {
+        const asset = await pythonRequest('/api/v1/uploads/assets/' + encodeURIComponent(saved.mediaId), {
           fallback: '读取视频地址失败，请稍后重试'
         });
         if (!asset?.available || !asset.url) throw new Error('视频上传已完成，但暂时没有可读地址，请稍后重试');
