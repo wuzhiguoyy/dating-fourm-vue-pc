@@ -17,12 +17,12 @@ let pythonTokenPromise = null;
 function pythonAccessToken() {
   if (!pythonTokenPromise) {
     pythonTokenPromise = api.media.getPythonUploadToken()
-      .then(result => {
-        const token = typeof result === 'string' ? result : result?.token;
-        if (!token) throw new Error('上传服务暂时不可用，请稍后再试');
-        return token;
-      })
-      .catch(error => { pythonTokenPromise = null; throw error; });
+      .then(result => (typeof result === 'string' ? result : result?.token) || '')
+      .catch(error => {
+        pythonTokenPromise = null;
+        if (error?.code === 'PYTHON_UPLOAD_UNAVAILABLE') return '';
+        throw error;
+      });
   }
   return pythonTokenPromise;
 }
@@ -116,7 +116,8 @@ async function pythonRequest(path, options = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), options.timeout || 30000);
   try {
-    const headers = { Accept: 'application/json', Authorization: 'Bearer ' + token };
+    const headers = { Accept: 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
     let body;
     if (options.body !== undefined) {
       headers['Content-Type'] = 'application/json';
@@ -164,7 +165,7 @@ async function pythonPutPart(uploadId, partNumber, blob, onProgress) {
     };
     xhr.open('PUT', UPLOAD_API_BASE + '/api/v1/uploads/' + encodeURIComponent(uploadId) + '/parts/' + partNumber);
     xhr.setRequestHeader('Content-Type', 'application/octet-stream');
-    xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+    if (token) xhr.setRequestHeader('Authorization', 'Bearer ' + token);
     xhr.upload.onprogress = event => {
       if (event.lengthComputable && event.total > 0) {
         if (onProgress) onProgress(event.loaded, event.total);
