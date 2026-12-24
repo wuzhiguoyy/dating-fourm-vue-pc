@@ -1,0 +1,5 @@
+.google-signin { margin-top: 14px; }
+.oauth-divider { display: flex; align-items: center; gap: 11px; margin: 3px 0 9px; color: #8d9d94; font-size: 11px; }
+.oauth-divider::before, .oauth-divider::after { content: ""; flex: 1; height: 1px; background: rgba(23, 61, 53, .12); }
+.google-signin-button { display: flex; min-height: 44px; align-items: center; justify-content: center; }
+.oauth-hint { margin-top: 8px; color: #9a6a58; font-size: 11px; line-height: 1.7; text-align: center; }

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /upload
+
+Sitemap: https://pc.soulmdo.com/sitemap.xml

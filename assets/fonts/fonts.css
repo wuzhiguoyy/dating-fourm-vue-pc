@@ -1,0 +1,16 @@
+﻿@font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; src: url('./InstrumentSerif-400-Italic.ttf') format('truetype');; font-display: swap; }
+@font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; src: url('./InstrumentSerif-400.ttf') format('truetype');; font-display: swap; }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 400; src: url('./Manrope-400.ttf') format('truetype');; font-display: swap; }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 500; src: url('./Manrope-500.ttf') format('truetype');; font-display: swap; }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 600; src: url('./Manrope-600.ttf') format('truetype');; font-display: swap; }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 700; src: url('./Manrope-700.ttf') format('truetype');; font-display: swap; }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 800; src: url('./Manrope-800.ttf') format('truetype');; font-display: swap; }
+@font-face { font-family: 'Noto Sans SC'; font-style: normal; font-weight: 300; src: url('./NotoSansSC-300.woff2') format('truetype');; font-display: swap; }
+@font-face { font-family: 'Noto Sans SC'; font-style: normal; font-weight: 400; src: url('./NotoSansSC-400.woff2') format('truetype');; font-display: swap; }
+@font-face { font-family: 'Noto Sans SC'; font-style: normal; font-weight: 500; src: url('./NotoSansSC-500.woff2') format('truetype');; font-display: swap; }
+@font-face { font-family: 'Noto Sans SC'; font-style: normal; font-weight: 600; src: url('./NotoSansSC-600.woff2') format('truetype');; font-display: swap; }
+@font-face { font-family: 'Noto Sans SC'; font-style: normal; font-weight: 700; src: url('./NotoSansSC-700.woff2') format('truetype');; font-display: swap; }
+@font-face { font-family: 'Noto Serif SC'; font-style: normal; font-weight: 400; src: url('./NotoSerifSC-400.woff2') format('truetype');; font-display: swap; }
+@font-face { font-family: 'Noto Serif SC'; font-style: normal; font-weight: 600; src: url('./NotoSerifSC-600.woff2') format('truetype');; font-display: swap; }
+@font-face { font-family: 'Noto Serif SC'; font-style: normal; font-weight: 700; src: url('./NotoSerifSC-700.woff2') format('truetype');; font-display: swap; }
+@font-face { font-family: 'Noto Serif SC'; font-style: normal; font-weight: 900; src: url('./NotoSerifSC-900.woff2') format('truetype');; font-display: swap; }

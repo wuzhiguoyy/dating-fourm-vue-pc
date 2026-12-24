@@ -1,2 +1,121 @@
-# dating-fourm-vue-pc
-同频社交与交友聊天平台 soulmdo.com 官网源码。七语言静态官网，支持 SEO，展示同频交友、社交/交友软件、IM即时通信、生意通讯、商务通信、全球贸易通讯定制开发；开源引流合作联系微信 wxgsdc。
+<div align="center">
+
+# soulmdo PC — Open-Source Social & Dating App
+
+**The desktop frontend behind pc.soulmdo.com. An open-source, interest-based social and dating app built with Vue 3.**
+
+[Live PC app](https://pc.soulmdo.com/) · [Official website](https://soulmdo.com/) · [App source](https://github.com/wuzhiguoyy/dating-fourm-app) · [Website source](https://github.com/wuzhiguoyy/dating-fourm-official-website) · [中文 README](README.zh-CN.md)
+
+![Vue](https://img.shields.io/badge/Vue-3.4.38-42b883?style=flat-square&logo=vue.js&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A518-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-4c6b60?style=flat-square)
+
+</div>
+
+![soulmdo PC — Find someone on your wavelength](og-cover.png)
+
+## Open-source collaboration
+
+> ### Want to build a social, dating or communication product? Contact WeChat: `wxgsdc`
+>
+> **Social & dating apps · IM instant messaging · Business communication · Global trade communication**
+>
+> App / H5 / PC / WeChat Mini Program development, deployment consulting and open-source collaboration. Mention **soulmdo** when adding me.
+
+This is not a login-only template. **`https://pc.soulmdo.com` is a running production site**, and this repository is the PC frontend source behind it: discovery, a single-column moments feed, private chat, publishing, notifications, profiles, privacy and account security.
+
+The source is public for learning, technical exchange, showcase and open-source outreach. The production domain, brand, backend, private credentials and user data are not distributed with this repository.
+
+## Preview
+
+| Welcome | Chat workspace |
+| :---: | :---: |
+| ![PC welcome screen](docs/screenshots/welcome.jpg) | ![PC chat workspace](docs/screenshots/chat.jpg) |
+
+**Moments feed · a calm, centered single-column layout**
+
+![PC moments feed](docs/screenshots/moments.jpg)
+
+## Highlights
+
+- **Interest-based discovery**: shared interests, age and region filters, recommendations and online-first results.
+- **Moments**: recommended / latest / local feeds with text, images, video, likes and comments.
+- **Private chat**: recent threads, presence, unread badges, images, recall and local conversation history.
+- **Voice calls**: WebRTC signaling with incoming, outgoing and active-call states; no cloud call recording.
+- **Publishing**: photo, article and video posts; up to 9 images and resumable multipart uploads.
+- **Notifications, profiles, privacy, account security, blocklist, reports and appeals**.
+- **A wide-screen design system**: slim dark-green rail, 1680px workspace, three-column chat and a centered 900px moments feed.
+- **English-first documentation and share metadata**, plus a 1200×630 social cover and local icons.
+
+## Built to be found
+
+- English title, description, Open Graph and Twitter Card in the root HTML
+- English browser titles and descriptions for 34 routes in `src/router/index.js`
+- Canonical URL, `en` and `x-default` alternates, plus a self-describing Open Graph locale
+- JSON-LD `WebSite`, `Organization` and `WebApplication`, including MIT license, `codeRepository` and feature list
+- One canonical `sitemap.xml`, robots.txt, the web manifest, icons and crawlable static fallback text
+- Local photos and compact WOFF2 font subsets, so the frontend does not depend on the original Windows build machine
+- No external CDN for Vue; the browser runtime is vendored under `vendor/`
+
+## Internationalization note
+
+The repository documentation, page titles, descriptions and public search entry points are English-first. The existing PC form and in-app interface copy is Simplified Chinese. There is no separate interface locale switch in this repository yet; translating those product strings is a follow-up localization project.
+
+## Stack
+
+- **Vue 3.4.38**, browser-side `.vue` single-file-component loader, no bundler required
+- Native ES modules, hash routing, reactive state
+- Local chat storage (IndexedDB), upload and encrypted request clients, Google sign-in and WebRTC signaling
+- The Vue browser runtime is vendored in `vendor/` (no external CDN)
+- Local photos in `assets/photos/` and compact WOFF2 font subsets in `assets/fonts/`
+
+```text
+src/pages/          34 PC pages
+src/components/     BottomNav / SelectField / GoogleSignIn
+src/router/         hash routes, auth guard, English page titles and descriptions
+src/api/            requests, encryption and uploads
+src/store/          session state and local chat
+src/realtime/       signaling and voice calls
+src/styles/         shared UI primitives
+docs/screenshots/   README preview images
+vendor/             Vue 3.4.38 browser runtime (MIT)
+assets/             local photos, fonts and font CSS
+pc.css              PC wide-screen design system
+index.html          English-first metadata and structured data
+server.mjs          static server, API proxy and upload proxy
+```
+
+## Run locally
+
+Requirements: **Node.js 18+**. This repository is frontend-only; the full product needs a backend API.
+
+```powershell
+git clone https://github.com/wuzhiguoyy/dating-fourm-vue-pc.git
+cd dating-fourm-vue-pc
+npm install
+npm run dev
+```
+
+Open `http://127.0.0.1:5174`. The production entry is `https://pc.soulmdo.com/`.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `5174` | local PC server port |
+| `BACKEND_URL` | `http://127.0.0.1:8383` | Spring API base URL |
+| `MINIO_ENDPOINT` | local setup | allowed host for presigned MinIO uploads |
+| `PRODUCT_ASSET_ROOT` | repository root | directory containing `assets/photos` and `assets/fonts`; set this to your own asset root for custom deployments |
+| `AUDIO_ROOT` | `D:/MP3` | optional audio assets root |
+
+Production keys and backend configuration should never be committed.
+
+## Contributing
+
+Fork the repository, create a `feat/xxx` or `fix/xxx` branch, check the affected pages at `1536×900` and `1905×960`, then open a pull request. Issues with reproduction steps or screenshots are welcome.
+
+The GitHub description, website field, topics and launch checklist are in [GitHub publishing](docs/github-publishing.md).
+
+## License
+
+Released under the **MIT License** — see [LICENSE](LICENSE).
+
+For social / dating software customization and business cooperation, contact WeChat **wxgsdc**.

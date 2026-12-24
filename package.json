@@ -1,0 +1,40 @@
+{
+  "name": "soulmdo-pc",
+  "version": "1.0.0",
+  "description": "soulmdo PC — open-source desktop social and dating app built with Vue 3. Interest-based discovery, moments, private chat, WebRTC voice calls and a wide-screen workspace.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://pc.soulmdo.com/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wuzhiguoyy/dating-fourm-vue-pc.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wuzhiguoyy/dating-fourm-vue-pc/issues"
+  },
+  "author": "soulmdo.com",
+  "keywords": [
+    "soulmdo",
+    "vue3",
+    "dating-app",
+    "open-source-dating-app",
+    "friendship-app",
+    "interest-based-dating",
+    "social-network",
+    "desktop-app",
+    "chat",
+    "webrtc",
+    "voice-chat"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "vue": "3.4.38"
+  }
+}
