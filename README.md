@@ -112,7 +112,13 @@ Production keys and backend configuration should never be committed.
 
 ## Python upload service switch
 
-PC now uploads directly to the Python service at `https://oss.soulmdo.com`. Before uploading it fetches the Bearer token at runtime from authenticated Java `GET /api/v1/media/python-upload-token` (through the existing `/api` route), so no `/upload-api` route or Worker Secret is required. The Node `/upload-api` proxy remains available as an optional fallback.
+The upload base is selected at runtime from the page environment; no `index.html` edit or manual local token setup is required.
+
+- Local hosts (`localhost` / `127.0.0.1`): use the same-origin `/upload-api`, which `server.mjs` forwards to `UPLOAD_PROXY_TARGET` (default local Python `http://127.0.0.1:8787`). When local Python has no `UPLOAD_API_TOKEN`, `server.mjs` injects no Authorization header. When local Java has no upload token, it returns `PYTHON_UPLOAD_UNAVAILABLE` and the frontend falls back to anonymous upload to the unauthenticated local Python service.
+- Production hosts: upload directly to `https://oss.soulmdo.com`. Before uploading, the frontend fetches a Bearer token at runtime from authenticated Java `GET /api/v1/media/python-upload-token` (through the existing `/api` route). Production Java and Python share the same environment-level `UPLOAD_API_TOKEN` (Java also accepts `PYTHON_UPLOAD_TOKEN`).
+- Explicit override: a non-undefined `window.__SOULMDO_UPLOAD_API_BASE__` wins; an empty string falls back to the legacy Java/MinIO upload path.
+
+Local Node proxy options:
 
 ```powershell
 $env:UPLOAD_PROXY_TARGET = 'http://127.0.0.1:8787'
@@ -122,7 +128,7 @@ node server.mjs
 
 Flow: `POST /api/v1/uploads` → `PUT /api/v1/uploads/{uploadId}/parts/{n}` (3 concurrent, resumable video) → `POST .../complete` → Java `POST /api/v1/media/python-uploads/confirm` (idempotent bridge) → the normal numeric `MediaFileRes`. Java stores `python_upload_id` on `media_file` and resolves its status-aware URL through Python.
 
-Deletion remains Java soft-delete only: the moment is marked DELETED, underlying Python/MinIO files are not physically removed (same as the legacy behavior). To temporarily fall back to the legacy Java upload, set `window.__SOULMDO_UPLOAD_API_BASE__ = ''` and refresh; removing the override returns to the default `https://oss.soulmdo.com`.
+Deletion remains Java soft-delete only: the moment is marked DELETED, underlying Python/MinIO files are not physically removed (same as the legacy behavior). To temporarily fall back to the legacy Java upload, set `window.__SOULMDO_UPLOAD_API_BASE__ = ''` and refresh; removing the override restores environment-based selection.
 
 ## Cloudflare Workers staging
 

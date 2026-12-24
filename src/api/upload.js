@@ -7,10 +7,13 @@ const VIDEO_MULTIPART_THRESHOLD_BYTES = 30 * 1024 * 1024;
 const MULTIPART_CONCURRENCY = 3;
 // 不限制整个分片的总上传时长，只有连续这么久完全没有字节进度才中止。
 const UPLOAD_IDLE_TIMEOUT_MS = 5 * 60 * 1000;
+const LOCAL_UPLOAD_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 const UPLOAD_API_BASE = (() => {
   const value = typeof window !== 'undefined' ? window.__SOULMDO_UPLOAD_API_BASE__ : undefined;
-  if (value === undefined) return 'https://oss.soulmdo.com';
-  return String(value).replace(/\/+$/, '');
+  if (value !== undefined) return String(value).replace(/\/+$/, '');
+  const hostname = typeof location !== 'undefined' ? location.hostname : '';
+  // 本地 PC 服务提供同源 /upload-api 代理；线上静态站直连 Python 上传服务。
+  return LOCAL_UPLOAD_HOSTS.has(hostname) ? '/upload-api' : 'https://oss.soulmdo.com';
 })();
 let pythonTokenPromise = null;
 
