@@ -358,7 +358,7 @@ export async function uploadVideo(file, purpose = 'MOMENT_VIDEO', options = {}) 
   const onProgress = typeof options.onProgress === 'function' ? options.onProgress : () => {};
   const allowed = ['video/mp4', 'video/webm'];
   if (!allowed.includes(file.type)) throw new Error('仅支持 MP4 / WebM 视频');
-  if (!file.size || file.size > 50 * 1024 * 1024) throw new Error('视频不能超过 50MB');
+    if (!file.size || file.size > 2 * 1024 * 1024 * 1024) throw new Error('视频不能超过 2GB');
   if (UPLOAD_API_BASE) return uploadVideoWithPython(file, purpose, onProgress);
   if (file.size > VIDEO_MULTIPART_THRESHOLD_BYTES) return uploadVideoMultipart(file, purpose, onProgress);
   const ticket = await api.media.createUploadTicket({

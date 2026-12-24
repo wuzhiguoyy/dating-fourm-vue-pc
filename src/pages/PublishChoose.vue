@@ -34,7 +34,7 @@
           <span class="publish-type-copy">
             <span class="publish-type-en">VIDEO POST</span>
             <strong>视频发布</strong>
-            <p>选择 1 个不超过 50MB 的视频，不用再上传图片。</p>
+        <p>选择 1 个不超过 2GB 的视频，不用再上传图片。</p>
           </span>
           <span class="publish-type-go" aria-hidden="true">→</span>
         </a>

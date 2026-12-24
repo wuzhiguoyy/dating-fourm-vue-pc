@@ -13,8 +13,8 @@
         <div><div class="pub-author-name">{{store.user?.nickname || '我'}}</div></div>
       </div>
       <input v-if="postType === 'article'" class="pub-article-title" v-model.trim="title" maxlength="100" placeholder="文章标题">
-      <textarea class="pub-textarea" :class="{ 'pub-textarea-article': postType === 'article' }" v-model="content" maxlength="1000" :rows="postType === 'article' ? 10 : 4" :placeholder="contentPlaceholder"></textarea>
-      <div class="pub-char-count">{{content.length}} / 1000</div>
+<textarea class="pub-textarea" :class="{ 'pub-textarea-article': postType === 'article' }" v-model="content" :maxlength="contentLimit" :rows="postType === 'article' ? 10 : 4" :placeholder="contentPlaceholder"></textarea>
+<div class="pub-char-count">{{content.length}} / {{contentLimit}}</div>
 
       <template v-if="postType === 'image'">
         <div class="pub-image-grid">
@@ -63,7 +63,7 @@ const POST_TYPES = {
   article: {
     title: '文章发布',
     placeholder: '写下你的文章内容，分享一个故事、一个想法或一段心情…',
-    uploadHint: '文章标题最多 100 字 · 正文最多 1000 字'
+    uploadHint: '文章标题最多 100 字 · 正文最多 5000 字'
   },
   video: {
     title: '视频发布',
@@ -83,7 +83,8 @@ export default {
     isValidType() { return Boolean(this.typeMeta); },
     pageTitle() { return this.typeMeta?.title || '发布'; },
     contentPlaceholder() { return this.typeMeta?.placeholder || ''; },
-    uploadHint() { return this.typeMeta?.uploadHint || ''; }
+    uploadHint() { return this.typeMeta?.uploadHint || ''; },
+    contentLimit() { return this.postType === 'article' ? 5000 : 1000; }
   },
   created() { if (!this.isValidType) window.__app.router.navigate('publish-choose'); },
   mounted() {
@@ -120,7 +121,7 @@ export default {
       if (!file) return;
       this.error = '';
       if (!['video/mp4', 'video/webm'].includes(file.type)) { this.error = '仅支持 MP4 / WebM 视频'; return; }
-      if (!file.size || file.size > 50 * 1024 * 1024) { this.error = '视频不能超过 50MB'; return; }
+        if (!file.size || file.size > 2 * 1024 * 1024 * 1024) { this.error = '视频不能超过 2GB'; return; }
       if (this.videoPreviewUrl) URL.revokeObjectURL(this.videoPreviewUrl);
       this.videoFile = file;
       this.videoPreviewUrl = URL.createObjectURL(file);
@@ -135,8 +136,9 @@ export default {
       if (type === 'image' && !this.files.length) { this.error = '请至少添加 1 张图片'; return; }
       if (type === 'article' && !this.title.trim()) { this.error = '请填写文章标题'; return; }
       if (type === 'article' && !text) { this.error = '写点内容再发布吧'; return; }
-      if (type === 'video' && !this.videoFile) { this.error = '请先选择一个视频'; return; }
-      if (type === 'image' && this.files.length > 9) { this.error = '最多只可上传 9 张图片'; return; }
+        if (type === 'video' && !this.videoFile) { this.error = '请先选择一个视频'; return; }
+        if (type === 'image' && this.files.length > 9) { this.error = '最多只可上传 9 张图片'; return; }
+        if (text.length > this.contentLimit) { this.error = type === 'article' ? '文章正文不能超过 5000 字' : '正文不能超过 1000 个字'; return; }
       this.sending = true; this.uploading = true; this.error = '';
       try {
         const ids = [];
