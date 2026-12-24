@@ -44,9 +44,11 @@ function proxy(req, res) {
   });
   req.pipe(upstream);
 }
-function putUpload(target, headers, body) {
+function putUpload(req, target) {
   return new Promise((resolve, reject) => {
     const transport = target.protocol === 'https:' ? https : http;
+    const headers = { 'Content-Type': req.headers['content-type'] || 'application/octet-stream' };
+    if (req.headers['content-length']) headers['Content-Length'] = req.headers['content-length'];
     const request = transport.request({
       protocol: target.protocol,
       hostname: target.hostname,
@@ -66,7 +68,9 @@ function putUpload(target, headers, body) {
     });
     request.on('error', reject);
     request.setTimeout(600000, () => request.destroy(Object.assign(new Error('upstream upload timeout'), { code: 'ETIMEDOUT' })));
-    request.end(body);
+    req.on('error', error => request.destroy(error));
+    req.on('aborted', () => request.destroy(new Error('client aborted upload')));
+    req.pipe(request);
   });
 }
 async function uploadProxy(req, res) {
@@ -76,19 +80,17 @@ async function uploadProxy(req, res) {
     const allowed = new URL(process.env.MINIO_ENDPOINT || 'http://192.168.0.101:9000');
     if (target.host !== allowed.host) { res.writeHead(400).end('upload host not allowed'); return; }
     if (!['http:', 'https:'].includes(target.protocol)) { res.writeHead(400).end('unsupported upload protocol'); return; }
-    const chunks = [];
-    for await (const chunk of req) chunks.push(chunk);
-    const body = Buffer.concat(chunks);
-    const result = await putUpload(target, {
-      'Content-Type': req.headers['content-type'] || 'application/octet-stream',
-      'Content-Length': String(body.length)
-    }, body);
+    const result = await putUpload(req, target);
     res.writeHead(result.status, { 'Content-Type': result.contentType, 'Content-Length': String(result.body.length) });
     res.end(result.body);
   } catch (err) {
     console.error('[upload-proxy] upstream failed', { host: target?.host || '', code: err?.code || '', message: err?.message || String(err) });
-    if (!res.headersSent) res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('上传服务暂不可用，请稍后再试');
+    if (!res.headersSent) {
+      res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('上传服务暂不可用，请稍后再试');
+    } else if (!res.writableEnded) {
+      res.destroy(err);
+    }
   }
 }
 function resolveRuntime() {

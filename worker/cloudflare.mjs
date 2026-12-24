@@ -15,6 +15,17 @@ function upstreamOrigin(env) {
   }
 }
 
+function uploadOrigin(env) {
+  const raw = typeof env.UPLOAD_ORIGIN === 'string' ? env.UPLOAD_ORIGIN.trim() : '';
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === 'https:' ? parsed.origin : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 function websocketOriginOverride(env) {
   const raw = typeof env.WS_ORIGIN_OVERRIDE === 'string' ? env.WS_ORIGIN_OVERRIDE.trim() : '';
   if (!raw) return null;
@@ -58,9 +69,9 @@ export default {
       return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'PUT' } });
     }
 
-    const origin = upstreamOrigin(env);
+    const origin = kind === 'upload' ? uploadOrigin(env) : upstreamOrigin(env);
     if (!origin) {
-      return new Response('Upstream origin is not configured', {
+      return new Response(kind === 'upload' ? 'Upload origin is not configured' : 'Upstream origin is not configured', {
         status: 500,
         headers: { 'Content-Type': 'text/plain; charset=utf-8' }
       });
@@ -87,7 +98,8 @@ export default {
         return await fetch(upstreamRequest);
       }
 
-      // PUT /upload?url=... is streamed through unchanged. Do not read the body in the Worker.
+      // PUT /upload?url=... goes to its dedicated upload origin and is streamed unchanged.
+      // Do not read the body in the Worker.
       return await proxy(request, env, new URL(origin + DEFAULT_PATHS.upload + incoming.search));
     } catch (error) {
       console.error('Worker upstream request failed', { kind, path: pathname, message: String(error) });

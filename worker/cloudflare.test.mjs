@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import worker from './cloudflare.mjs';
 
 const origin = 'https://nebu.example';
+const uploadOrigin = 'https://pc.soulmdo.com';
 const asset = (request) => new Response('asset:' + new URL(request.url).pathname, { status: 200 });
-const env = () => ({ UPSTREAM_ORIGIN: origin, ASSETS: { fetch: asset } });
+const env = () => ({ UPSTREAM_ORIGIN: origin, UPLOAD_ORIGIN: uploadOrigin, ASSETS: { fetch: asset } });
 
 async function captureFetch(run) {
   const original = globalThis.fetch;
@@ -101,7 +102,7 @@ test('does not apply the WebSocket Origin override to upload', async () => {
   assert.equal(captured.headers.get('origin'), 'https://cf-pc.soulmdo.com');
 });
 
-test('streams PUT /upload with its query and content type unchanged', async () => {
+test('streams PUT /upload to the upload origin with its query and content type unchanged', async () => {
   const body = new Uint8Array([1, 2, 3, 4]);
   const request = new Request('https://cf-pc.soulmdo.com/upload?url=' + encodeURIComponent('https://minio.example/file?token=abc'), {
     method: 'PUT',
@@ -109,7 +110,7 @@ test('streams PUT /upload with its query and content type unchanged', async () =
     body
   });
   const captured = await captureFetch(() => worker.fetch(request, env()));
-  assert.equal(captured.url, 'https://nebu.example/upload?url=https%3A%2F%2Fminio.example%2Ffile%3Ftoken%3Dabc');
+  assert.equal(captured.url, 'https://pc.soulmdo.com/upload?url=https%3A%2F%2Fminio.example%2Ffile%3Ftoken%3Dabc');
   assert.equal(captured.method, 'PUT');
   assert.equal(captured.headers.get('content-type'), 'image/jpeg');
   assert.deepEqual(Array.from(new Uint8Array(await captured.arrayBuffer())), Array.from(body));
@@ -140,4 +141,22 @@ test('returns a clear error when UPSTREAM_ORIGIN is missing', async () => {
   const response = await worker.fetch(new Request('https://cf-pc.soulmdo.com/api/v1/me'), { ASSETS: { fetch: asset } });
   assert.equal(response.status, 500);
   assert.match(await response.text(), /Upstream origin is not configured/);
+});
+
+test('does not send uploads to the API origin when UPLOAD_ORIGIN is missing', async () => {
+  const request = new Request('https://cf-pc.soulmdo.com/upload?url=https%3A%2F%2Fminio.example%2Ffile', {
+    method: 'PUT',
+    body: new Uint8Array([1, 2, 3])
+  });
+  const original = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; return new Response('unexpected'); };
+  try {
+    const response = await worker.fetch(request, { ...env(), UPLOAD_ORIGIN: '' });
+    assert.equal(response.status, 500);
+    assert.match(await response.text(), /Upload origin is not configured/);
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = original;
+  }
 });

@@ -4,7 +4,8 @@
   "compatibility_date": "2026-12-24",
   "keep_vars": true,
   "vars": {
-    "WS_ORIGIN_OVERRIDE": "https://pc.soulmdo.com"
+    "WS_ORIGIN_OVERRIDE": "https://pc.soulmdo.com",
+    "UPLOAD_ORIGIN": "https://pc.soulmdo.com"
   },
   "assets": {
     "directory": ".",
