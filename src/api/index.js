@@ -51,6 +51,7 @@ export const api = {
   media: {
     createUploadTicket: body => request('/v1/media/upload-tickets', { method: 'POST', body }),
     confirmUpload: body => request('/v1/media/uploads/confirm', { method: 'POST', body }),
+    confirmPythonUpload: body => request('/v1/media/python-uploads/confirm', { method: 'POST', body }),
     createMultipartUpload: body => request('/v1/media/multipart-uploads', { method: 'POST', body }),
     getMultipartUploadStatus: mediaId => request(`/v1/media/multipart-uploads/${enc(mediaId)}`),
     presignMultipartParts: (mediaId, body) => request(`/v1/media/multipart-uploads/${enc(mediaId)}/part-urls`, { method: 'POST', body }),

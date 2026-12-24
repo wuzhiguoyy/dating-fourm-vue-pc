@@ -103,8 +103,8 @@ Open `http://127.0.0.1:5174`. The production entry is `https://pc.soulmdo.com/`.
 | `PORT` | `5174` | local PC server port |
 | `BACKEND_URL` | `http://127.0.0.1:8383` | Spring API base URL |
 | `MINIO_ENDPOINT` | local setup | allowed host for presigned MinIO uploads |
-| `UPLOAD_PROXY_TARGET` | `http://127.0.0.1:8787` | same-origin `/upload-api` proxy target used when Python upload is enabled |
-| `UPLOAD_API_TOKEN` | empty | bearer token injected by `server.mjs` when Python upload is enabled; never sent to the browser |
+| `UPLOAD_PROXY_TARGET` | `http://127.0.0.1:8787` | PC's same-origin `/upload-api` proxy target; the Python upload service |
+| `UPLOAD_API_TOKEN` | empty | Python upload service bearer token injected by `server.mjs`; never sent to the browser |
 | `PRODUCT_ASSET_ROOT` | repository root | directory containing `assets/photos` and `assets/fonts`; set this to your own asset root for custom deployments |
 | `AUDIO_ROOT` | `D:/MP3` | optional audio assets root |
 
@@ -112,7 +112,7 @@ Production keys and backend configuration should never be committed.
 
 ## Python upload service switch
 
-PC currently keeps the legacy Java `/api/v1/media` upload by default. Python upload is enabled only by setting `window.__SOULMDO_UPLOAD_API_BASE__ = '/upload-api'`; do not enable it for image sending or publishing until Java accepts Python uploadIds. The `/upload-api` proxy and server-side token injection are ready in `server.mjs`. The Node server injects `Authorization: Bearer <UPLOAD_API_TOKEN>` from its own environment, so the token is not embedded in browser files.
+PC now uploads through the same-origin `/upload-api` proxy in `server.mjs` by default. The Node server injects `Authorization: Bearer <UPLOAD_API_TOKEN>` from its own environment, so the token is not embedded in browser files. Without `UPLOAD_API_TOKEN`, the Python service returns 401.
 
 ```powershell
 $env:UPLOAD_PROXY_TARGET = 'http://127.0.0.1:8787'
@@ -120,9 +120,9 @@ $env:UPLOAD_API_TOKEN = '<same value as the Python service UPLOAD_API_TOKEN>'
 node server.mjs
 ```
 
-Flow: `POST /api/v1/uploads` → `PUT /api/v1/uploads/{uploadId}/parts/{n}` (3 concurrent, resumable video) → `POST .../complete` → `GET /api/v1/uploads/assets/{uploadId}`. The media object still includes `mediaId`, `url`, `mimeType`, `sizeBytes`, `widthPx`, `heightPx`, `status`; `mediaId` is the Python uploadId.
+Flow: `POST /api/v1/uploads` → `PUT /api/v1/uploads/{uploadId}/parts/{n}` (3 concurrent, resumable video) → `POST .../complete` → Java `POST /api/v1/media/python-uploads/confirm` (idempotent bridge) → the normal numeric `MediaFileRes`. Java stores `python_upload_id` on `media_file` and resolves its status-aware URL through Python.
 
-Current integration limit: Java's existing media APIs still validate numeric `media_file.id`; moment publishing, chat image sending and onboarding profile submission will be rejected until the Python uploadId is mapped into Java. Upload/preview/resume can be tested now.
+Deletion remains Java soft-delete only: the moment is marked DELETED, underlying Python/MinIO files are not physically removed (same as the legacy behavior). To temporarily fall back to the legacy Java upload, set `window.__SOULMDO_UPLOAD_API_BASE__ = ''` and refresh.
 
 ## Cloudflare Workers staging
 

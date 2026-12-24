@@ -9,7 +9,7 @@ const MULTIPART_CONCURRENCY = 3;
 const UPLOAD_IDLE_TIMEOUT_MS = 5 * 60 * 1000;
 const UPLOAD_API_BASE = (() => {
   const value = typeof window !== 'undefined' ? window.__SOULMDO_UPLOAD_API_BASE__ : undefined;
-  if (value === undefined) return '';
+  if (value === undefined) return '/upload-api';
   return String(value).replace(/\/+$/, '');
 })();
 
@@ -173,22 +173,6 @@ function pythonPutPart(uploadId, partNumber, blob, onProgress) {
   });
 }
 
-function pythonMediaFromAsset(uploadId, purpose, file, asset, completed) {
-  return {
-    mediaId: uploadId,
-    uploadId,
-    purpose,
-    url: asset?.url || '',
-    mimeType: file.type,
-    sizeBytes: String(file.size),
-    widthPx: null,
-    heightPx: null,
-    status: asset?.status || completed?.status || 'PENDING_SYNC',
-    source: asset?.source || null,
-    available: Boolean(asset?.available)
-  };
-}
-
 async function uploadPythonParts({ uploadId, partSizeBytes, totalParts, uploaded, etags, file, purpose, onProgress = () => {} }) {
   const partBytes = number => Math.min(partSizeBytes, file.size - (number - 1) * partSizeBytes);
   let uploadedBytes = 0;
@@ -245,12 +229,10 @@ async function uploadPythonParts({ uploadId, partSizeBytes, totalParts, uploaded
   const completed = await pythonRequest('/api/v1/uploads/' + encodeURIComponent(uploadId) + '/complete', {
     method: 'POST', body: { parts }, timeout: 30 * 60 * 1000, fallback: '完成上传没有成功，请稍后重试'
   });
-  const asset = await pythonRequest('/api/v1/uploads/assets/' + encodeURIComponent(uploadId), {
-    fallback: '读取上传结果失败，请稍后重试'
-  });
-  if (!asset?.available || !asset.url) throw new Error('上传已完成，但暂时没有可读地址，请稍后重试');
+  const media = await api.media.confirmPythonUpload({ uploadId, purpose });
+  if (!media?.mediaId) throw new Error('上传已合并，确认媒体没有成功，请稍后重试');
   onProgress(100);
-  return { completed, asset };
+  return media;
 }
 
 async function uploadImageWithPython(file, purpose) {
@@ -261,13 +243,12 @@ async function uploadImageWithPython(file, purpose) {
   });
   const uploaded = new Set();
   const etags = new Map();
-  const { completed, asset } = await uploadPythonParts({
+  return uploadPythonParts({
     uploadId: created.uploadId,
     partSizeBytes: Number(created.partSizeBytes),
     totalParts: Number(created.totalParts),
     uploaded, etags, file, purpose, onProgress: () => {}
   });
-  return pythonMediaFromAsset(created.uploadId, purpose, file, asset, completed);
 }
 
 async function uploadVideoWithPython(file, purpose, onProgress) {
@@ -296,12 +277,10 @@ async function uploadVideoWithPython(file, purpose, onProgress) {
           }
         }
       } else if (['PENDING_SYNC', 'SYNCING', 'COMPLETED'].includes(status?.status)) {
-        const asset = await pythonRequest('/api/v1/uploads/assets/' + encodeURIComponent(saved.mediaId), {
-          fallback: '读取视频地址失败，请稍后重试'
-        });
-        if (!asset?.available || !asset.url) throw new Error('视频上传已完成，但暂时没有可读地址，请稍后重试');
+        const media = await api.media.confirmPythonUpload({ uploadId: saved.mediaId, purpose });
+        if (!media?.mediaId) throw new Error('视频上传已完成，但媒体确认没有成功，请稍后重试');
         onProgress(100);
-        return pythonMediaFromAsset(saved.mediaId, purpose, file, asset, status);
+        return media;
       } else if (status?.status === 'COMPLETING') {
         throw new Error('视频正在合并，请稍后重试');
       } else {
@@ -328,10 +307,9 @@ async function uploadVideoWithPython(file, purpose, onProgress) {
     totalParts = Number(created.totalParts);
     writeUploadResume(file, uploadId);
   }
-  const { completed, asset } = await uploadPythonParts({
+  return uploadPythonParts({
     uploadId, partSizeBytes, totalParts, uploaded, etags, file, purpose, onProgress
   });
-  return pythonMediaFromAsset(uploadId, purpose, file, asset, completed);
 }
 
 export async function uploadImage(file, purpose) {
