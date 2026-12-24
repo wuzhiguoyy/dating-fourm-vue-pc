@@ -32,7 +32,8 @@
   },
   "scripts": {
     "dev": "node server.mjs",
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "test:worker": "node --test worker/cloudflare.test.mjs"
   },
   "dependencies": {
     "vue": "3.4.38"

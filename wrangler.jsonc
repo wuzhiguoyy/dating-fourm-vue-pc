@@ -1,0 +1,10 @@
+{
+  "name": "dating-fourm-vue-pc",
+  "main": "worker/cloudflare.mjs",
+  "compatibility_date": "2026-12-24",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/ws", "/upload"]
+  }
+}

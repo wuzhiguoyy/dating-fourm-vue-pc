@@ -108,6 +108,14 @@ Open `http://127.0.0.1:5174`. The production entry is `https://pc.soulmdo.com/`.
 
 Production keys and backend configuration should never be committed.
 
+## Cloudflare Workers staging
+
+The repository includes an optional staging Worker for testing a Cloudflare edge deployment of the PC frontend without changing production. `worker/cloudflare.mjs` serves browser files through Workers Static Assets and keeps `/api/*`, `/ws` and `/upload` same-origin by forwarding them to a configurable `UPSTREAM_ORIGIN`. Set that variable in the Cloudflare Worker's Variables and Secrets settings; it is not committed. See [Cloudflare PC staging](docs/cloudflare-pc-staging.md) for the path table, test checklist and production-switch cautions.
+
+```powershell
+npm run test:worker
+```
+
 ## Contributing
 
 Fork the repository, create a `feat/xxx` or `fix/xxx` branch, check the affected pages at `1536×900` and `1905×960`, then open a pull request. Issues with reproduction steps or screenshots are welcome.

@@ -1,0 +1,26 @@
+# Files which should not be exposed as browser static assets.
+.git/
+.github/
+.idea/
+.vscode/
+.assetsignore
+.gitignore
+.gitattributes
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+node_modules/
+coverage/
+dist/
+worker/
+wrangler.jsonc
+package.json
+package-lock.json
+server.mjs
+start-pc.cmd
+docs/
+README.md
+README.zh-CN.md
+LICENSE

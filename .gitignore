@@ -6,6 +6,9 @@
 node_modules/
 dist/
 coverage/
+.wrangler/
+.dev.vars
+.dev.vars.*
 
 # Local configuration and secrets
 .env
