@@ -103,10 +103,26 @@ Open `http://127.0.0.1:5174`. The production entry is `https://pc.soulmdo.com/`.
 | `PORT` | `5174` | local PC server port |
 | `BACKEND_URL` | `http://127.0.0.1:8383` | Spring API base URL |
 | `MINIO_ENDPOINT` | local setup | allowed host for presigned MinIO uploads |
+| `UPLOAD_PROXY_TARGET` | `http://127.0.0.1:8787` | same-origin `/upload-api` proxy target; the Python upload service |
+| `UPLOAD_API_TOKEN` | empty | bearer token for the Python upload service, injected by `server.mjs` and never sent to the browser |
 | `PRODUCT_ASSET_ROOT` | repository root | directory containing `assets/photos` and `assets/fonts`; set this to your own asset root for custom deployments |
 | `AUDIO_ROOT` | `D:/MP3` | optional audio assets root |
 
 Production keys and backend configuration should never be committed.
+
+## Python upload service switch
+
+PC now uploads through the same-origin `/upload-api` proxy in `server.mjs`, which forwards to the Python upload service on the same server (`UPLOAD_PROXY_TARGET`, default `http://127.0.0.1:8787`). The Node server injects `Authorization: Bearer <UPLOAD_API_TOKEN>` from its own environment, so the token is not embedded in browser files. Without `UPLOAD_API_TOKEN`, the deployed Python service returns 401.
+
+```powershell
+$env:UPLOAD_PROXY_TARGET = 'http://127.0.0.1:8787'
+$env:UPLOAD_API_TOKEN = '<same value as the Python service UPLOAD_API_TOKEN>'
+node server.mjs
+```
+
+Flow: `POST /api/v1/uploads` → `PUT /api/v1/uploads/{uploadId}/parts/{n}` (3 concurrent, resumable video) → `POST .../complete` → `GET /api/v1/upload-assets/{uploadId}`. The media object still includes `mediaId`, `url`, `mimeType`, `sizeBytes`, `widthPx`, `heightPx`, `status`; `mediaId` is the Python uploadId.
+
+Current integration limit: Java's existing media APIs still validate numeric `media_file.id`; moment publishing, chat image sending and onboarding profile submission will be rejected until the Python uploadId is mapped into Java. Upload/preview/resume can be tested now.
 
 ## Cloudflare Workers staging
 

@@ -11,6 +11,7 @@ const productRoot = path.resolve(process.env.PRODUCT_ASSET_ROOT || root);
 const audioRoot = path.resolve(process.env.AUDIO_ROOT || 'D:/MP3');
 const port = Number(process.env.PORT || 5174);
 const backend = new URL(process.env.BACKEND_URL || 'http://127.0.0.1:8383');
+const uploadBackend = new URL(process.env.UPLOAD_PROXY_TARGET || 'http://127.0.0.1:8787');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.vue': 'text/plain; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
 const runtimeCandidates = [
   path.join(appRoot, 'vendor', 'vue.global.prod.js'),
@@ -42,6 +43,37 @@ function proxy(req, res) {
     if (!res.headersSent) res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({ code: 'BACKEND_UNAVAILABLE', message: '后端服务暂不可用', data: null, traceId: null }));
   });
+  req.pipe(upstream);
+}
+function proxyUploadApi(req, res) {
+  // 同源转发到同机 Python 上传服务，token 只留在 Node 服务端。
+  const headers = { ...req.headers, host: uploadBackend.host };
+  delete headers.origin;
+  delete headers.referer;
+  if (process.env.UPLOAD_API_TOKEN) {
+    headers.authorization = 'Bearer ' + process.env.UPLOAD_API_TOKEN;
+  } else {
+    delete headers.authorization;
+  }
+  const transport = uploadBackend.protocol === 'https:' ? https : http;
+  const targetPath = (req.url || '/').replace(/^\/upload-api/, '') || '/';
+  const upstream = transport.request({
+    protocol: uploadBackend.protocol,
+    hostname: uploadBackend.hostname,
+    port: uploadBackend.port || (uploadBackend.protocol === 'https:' ? 443 : 80),
+    path: targetPath,
+    method: req.method,
+    headers
+  }, upstreamRes => {
+    res.writeHead(upstreamRes.statusCode || 502, upstreamRes.headers);
+    upstreamRes.pipe(res);
+  });
+  upstream.on('error', error => {
+    console.error('[upload-api] upstream failed', { code: error?.code || '', message: error?.message || String(error) });
+    if (!res.headersSent) res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ code: 'UPLOAD_SERVICE_UNAVAILABLE', message: '上传服务暂不可用，请稍后再试' }));
+  });
+  req.on('error', error => upstream.destroy(error));
   req.pipe(upstream);
 }
 function putUpload(req, target) {
@@ -99,6 +131,7 @@ function resolveRuntime() {
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://local').pathname);
   if (pathname.startsWith('/api/')) return proxy(req, res);
+  if (pathname.startsWith('/upload-api/')) return proxyUploadApi(req, res);
   if (req.method === 'PUT' && pathname === '/upload') return uploadProxy(req, res);
   if (pathname === '/' || pathname === '/index.html') return sendFile(res, root, '/index.html');
   if (pathname === '/pc.css') return sendFile(res, root, '/pc.css');
@@ -114,4 +147,6 @@ const server = http.createServer((req, res) => {
 });
 // 慢速手机上传单个 5MiB 分片可能超过 Node 默认的 5 分钟整个请求超时，持续有进度的上传不应被杀。
 server.requestTimeout = 0;
-server.listen(port, '127.0.0.1', () => console.log(`soulmdo.com PC (Vue 3): http://127.0.0.1:${port}`));
+server.listen(port, '127.0.0.1', () => console.log(
+  `soulmdo.com PC (Vue 3): http://127.0.0.1:${port} | upload api -> ${uploadBackend.origin} (token ${process.env.UPLOAD_API_TOKEN ? 'on' : 'off'})`
+));
