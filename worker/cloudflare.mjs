@@ -15,6 +15,17 @@ function upstreamOrigin(env) {
   }
 }
 
+function websocketOriginOverride(env) {
+  const raw = typeof env.WS_ORIGIN_OVERRIDE === 'string' ? env.WS_ORIGIN_OVERRIDE.trim() : '';
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === 'https:' ? parsed.origin : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 function addForwardedHeaders(target, incoming) {
   const ip = incoming.headers.get('cf-connecting-ip');
   target.headers.delete('host');
@@ -67,8 +78,13 @@ export default {
       }
 
       if (kind === 'ws') {
-        // Preserve Upgrade, Connection and Origin: the upstream needs them for the WebSocket handshake.
-        return await proxy(request, env, new URL(origin + DEFAULT_PATHS.ws + incoming.search));
+        // Preserve Upgrade and Connection. The signaling server has an Origin allowlist that only
+        // includes production hostnames, so the test Worker can present one of those for its handshake.
+        const upstreamRequest = new Request(new URL(origin + DEFAULT_PATHS.ws + incoming.search), request);
+        addForwardedHeaders(upstreamRequest, request);
+        const originOverride = websocketOriginOverride(env);
+        if (originOverride) upstreamRequest.headers.set('origin', originOverride);
+        return await fetch(upstreamRequest);
       }
 
       // PUT /upload?url=... is streamed through unchanged. Do not read the body in the Worker.

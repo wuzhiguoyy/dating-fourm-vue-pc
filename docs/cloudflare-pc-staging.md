@@ -17,6 +17,8 @@ The Cloudflare Worker serves the browser static files from Workers Static Assets
 
 `keep_vars` is enabled in `wrangler.jsonc` so a Wrangler deployment from Git keeps this dashboard-managed plaintext variable instead of removing it.
 
+The signaling server checks its own `Origin` allowlist during the WebSocket handshake. The staging hostname `https://cf-pc.soulmdo.com` is not on the production allowlist, so `WS_ORIGIN_OVERRIDE` in `wrangler.jsonc` makes the Worker present the already-allowed `https://pc.soulmdo.com` origin **for `/ws` only**. This is a staging-only workaround; it does not change the signaling server or its allowlist, and it does not alter API or upload Origin handling. A real `pc.soulmdo.com` Worker will send the same origin that production already allows.
+
 ## Files
 
 - `wrangler.jsonc` — Worker name, entry point, static assets and `run_worker_first` routes

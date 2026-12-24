@@ -71,6 +71,36 @@ test('proxies /ws to /dating-ws and preserves the WebSocket upgrade', async () =
   assert.equal(captured.headers.get('origin'), 'https://cf-pc.soulmdo.com');
 });
 
+test('can present an allowed WebSocket Origin for the staging hostname', async () => {
+  const request = new Request('https://cf-pc.soulmdo.com/ws?token=test-token', {
+    headers: {
+      Upgrade: 'websocket',
+      Connection: 'Upgrade',
+      Origin: 'https://cf-pc.soulmdo.com',
+      'Sec-WebSocket-Version': '13',
+      'Sec-WebSocket-Key': 'test-key'
+    }
+  });
+  const stagingEnv = { ...env(), WS_ORIGIN_OVERRIDE: 'https://pc.soulmdo.com/' };
+  const captured = await captureFetch(() => worker.fetch(request, stagingEnv));
+  assert.equal(captured.url, 'https://nebu.example/dating-ws?token=test-token');
+  assert.equal(captured.headers.get('origin'), 'https://pc.soulmdo.com');
+  assert.equal(captured.headers.get('upgrade'), 'websocket');
+  assert.equal(captured.headers.get('connection'), 'Upgrade');
+  assert.equal(captured.headers.get('x-forwarded-proto'), 'https');
+});
+
+test('does not apply the WebSocket Origin override to upload', async () => {
+  const request = new Request('https://cf-pc.soulmdo.com/upload?url=https%3A%2F%2Fminio.example%2Ffile', {
+    method: 'PUT',
+    headers: { Origin: 'https://cf-pc.soulmdo.com', 'Content-Type': 'image/jpeg' },
+    body: new Uint8Array([1, 2, 3, 4])
+  });
+  const stagingEnv = { ...env(), WS_ORIGIN_OVERRIDE: 'https://pc.soulmdo.com' };
+  const captured = await captureFetch(() => worker.fetch(request, stagingEnv));
+  assert.equal(captured.headers.get('origin'), 'https://cf-pc.soulmdo.com');
+});
+
 test('streams PUT /upload with its query and content type unchanged', async () => {
   const body = new Uint8Array([1, 2, 3, 4]);
   const request = new Request('https://cf-pc.soulmdo.com/upload?url=' + encodeURIComponent('https://minio.example/file?token=abc'), {

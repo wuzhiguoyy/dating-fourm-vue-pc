@@ -3,6 +3,9 @@
   "main": "worker/cloudflare.mjs",
   "compatibility_date": "2026-12-24",
   "keep_vars": true,
+  "vars": {
+    "WS_ORIGIN_OVERRIDE": "https://pc.soulmdo.com"
+  },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
