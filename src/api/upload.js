@@ -18,6 +18,8 @@ const UPLOAD_API_BASE = (() => {
 let pythonTokenPromise = null;
 
 function pythonAccessToken() {
+  // 本地同源代理在服务端注入 token，浏览器不需要向 Java 取 token。
+  if (UPLOAD_API_BASE.startsWith('/')) return Promise.resolve('');
   if (!pythonTokenPromise) {
     pythonTokenPromise = api.media.getPythonUploadToken()
       .then(result => (typeof result === 'string' ? result : result?.token) || '')

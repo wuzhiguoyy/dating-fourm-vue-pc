@@ -114,7 +114,7 @@ Production keys and backend configuration should never be committed.
 
 The upload base is selected at runtime from the page environment; no `index.html` edit or manual local token setup is required.
 
-- Local hosts (`localhost` / `127.0.0.1`): use the same-origin `/upload-api`, which `server.mjs` forwards to `UPLOAD_PROXY_TARGET` (default local Python `http://127.0.0.1:8787`). When local Python has no `UPLOAD_API_TOKEN`, `server.mjs` injects no Authorization header. When local Java has no upload token, it returns `PYTHON_UPLOAD_UNAVAILABLE` and the frontend falls back to anonymous upload to the unauthenticated local Python service.
+- Local hosts (`localhost` / `127.0.0.1`): use the same-origin `/upload-api`, which `server.mjs` forwards to `UPLOAD_PROXY_TARGET` (default local Python `http://127.0.0.1:8787`). This local path does not call the Java token endpoint. If local `server.mjs` has `UPLOAD_API_TOKEN`, the proxy injects Authorization server-side; otherwise it accesses the unauthenticated local Python service anonymously.
 - Production hosts: upload directly to `https://oss.soulmdo.com`. Before uploading, the frontend fetches a Bearer token at runtime from authenticated Java `GET /api/v1/media/python-upload-token` (through the existing `/api` route). Production Java and Python share the same environment-level `UPLOAD_API_TOKEN` (Java also accepts `PYTHON_UPLOAD_TOKEN`).
 - Explicit override: a non-undefined `window.__SOULMDO_UPLOAD_API_BASE__` wins; an empty string falls back to the legacy Java/MinIO upload path.
 
