@@ -112,7 +112,7 @@ Production keys and backend configuration should never be committed.
 
 ## Python upload service switch
 
-PC now uploads through the same-origin `/upload-api` proxy in `server.mjs` by default. The Node server injects `Authorization: Bearer <UPLOAD_API_TOKEN>` from its own environment, so the token is not embedded in browser files. Without `UPLOAD_API_TOKEN`, the Python service returns 401.
+PC now uploads directly to the Python service at `https://oss.soulmdo.com`. Before uploading it fetches the Bearer token at runtime from authenticated Java `GET /api/v1/media/python-upload-token` (through the existing `/api` route), so no `/upload-api` route or Worker Secret is required. The Node `/upload-api` proxy remains available as an optional fallback.
 
 ```powershell
 $env:UPLOAD_PROXY_TARGET = 'http://127.0.0.1:8787'
@@ -122,7 +122,7 @@ node server.mjs
 
 Flow: `POST /api/v1/uploads` → `PUT /api/v1/uploads/{uploadId}/parts/{n}` (3 concurrent, resumable video) → `POST .../complete` → Java `POST /api/v1/media/python-uploads/confirm` (idempotent bridge) → the normal numeric `MediaFileRes`. Java stores `python_upload_id` on `media_file` and resolves its status-aware URL through Python.
 
-Deletion remains Java soft-delete only: the moment is marked DELETED, underlying Python/MinIO files are not physically removed (same as the legacy behavior). To temporarily fall back to the legacy Java upload, set `window.__SOULMDO_UPLOAD_API_BASE__ = ''` and refresh.
+Deletion remains Java soft-delete only: the moment is marked DELETED, underlying Python/MinIO files are not physically removed (same as the legacy behavior). To temporarily fall back to the legacy Java upload, set `window.__SOULMDO_UPLOAD_API_BASE__ = ''` and refresh; removing the override returns to the default `https://oss.soulmdo.com`.
 
 ## Cloudflare Workers staging
 

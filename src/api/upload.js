@@ -9,9 +9,23 @@ const MULTIPART_CONCURRENCY = 3;
 const UPLOAD_IDLE_TIMEOUT_MS = 5 * 60 * 1000;
 const UPLOAD_API_BASE = (() => {
   const value = typeof window !== 'undefined' ? window.__SOULMDO_UPLOAD_API_BASE__ : undefined;
-  if (value === undefined) return '/upload-api';
+  if (value === undefined) return 'https://oss.soulmdo.com';
   return String(value).replace(/\/+$/, '');
 })();
+let pythonTokenPromise = null;
+
+function pythonAccessToken() {
+  if (!pythonTokenPromise) {
+    pythonTokenPromise = api.media.getPythonUploadToken()
+      .then(result => {
+        const token = typeof result === 'string' ? result : result?.token;
+        if (!token) throw new Error('上传服务暂时不可用，请稍后再试');
+        return token;
+      })
+      .catch(error => { pythonTokenPromise = null; throw error; });
+  }
+  return pythonTokenPromise;
+}
 
 function uploadResumeKey(file) {
   const owner = store.user?.userId == null ? '' : String(store.user.userId);
@@ -98,10 +112,11 @@ function pythonTargetPath(purpose, file) {
 }
 
 async function pythonRequest(path, options = {}) {
+  const token = await pythonAccessToken();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), options.timeout || 30000);
   try {
-    const headers = { Accept: 'application/json' };
+    const headers = { Accept: 'application/json', Authorization: 'Bearer ' + token };
     let body;
     if (options.body !== undefined) {
       headers['Content-Type'] = 'application/json';
@@ -128,7 +143,8 @@ async function pythonRequest(path, options = {}) {
   }
 }
 
-function pythonPutPart(uploadId, partNumber, blob, onProgress) {
+async function pythonPutPart(uploadId, partNumber, blob, onProgress) {
+  const token = await pythonAccessToken();
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     let settled = false;
@@ -148,6 +164,7 @@ function pythonPutPart(uploadId, partNumber, blob, onProgress) {
     };
     xhr.open('PUT', UPLOAD_API_BASE + '/api/v1/uploads/' + encodeURIComponent(uploadId) + '/parts/' + partNumber);
     xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+    xhr.setRequestHeader('Authorization', 'Bearer ' + token);
     xhr.upload.onprogress = event => {
       if (event.lengthComputable && event.total > 0) {
         if (onProgress) onProgress(event.loaded, event.total);
