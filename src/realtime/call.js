@@ -94,6 +94,7 @@ function setupPeerConnection(config) {
     callState.connectionState = pc.connectionState;
     if (pc.connectionState === 'connected') {
       clearRingTimer();
+      stopCallAudio();
       callState.status = 'active';
       if (!connectedCuePlayed) {
         connectedCuePlayed = true;
@@ -226,6 +227,7 @@ function handleInvite(frame) {
 async function handleAccept(frame) {
   if (frame.callId !== callState.callId || callState.status !== 'calling') return;
   clearRingTimer();
+  stopCallAudio();
   callState.status = 'connecting';
   try {
     await prepareMediaAndPeer();
