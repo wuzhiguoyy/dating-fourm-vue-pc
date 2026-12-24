@@ -55,6 +55,55 @@ test('forwards an API request body and method unchanged', async () => {
   assert.equal(await captured.text(), '{"hello":"world"}');
 });
 
+test('proxies /upload-api to the Python service with the server-side bearer token', async () => {
+  const pythonOrigin = 'https://python.example';
+  const body = new Uint8Array([5, 6, 7, 8]);
+  const request = new Request('https://pc.soulmdo.com/upload-api/api/v1/uploads/abc/parts/1?x=1', {
+    method: 'PUT',
+    headers: {
+      Authorization: 'Bearer browser-token',
+      Origin: 'https://pc.soulmdo.com',
+      Referer: 'https://pc.soulmdo.com/',
+      'Content-Type': 'application/octet-stream'
+    },
+    body
+  });
+  const captured = await captureFetch(() => worker.fetch(request, {
+    ...env(), PYTHON_UPLOAD_ORIGIN: pythonOrigin + '/', UPLOAD_API_TOKEN: 'python-secret'
+  }));
+  assert.equal(captured.url, 'https://python.example/api/v1/uploads/abc/parts/1?x=1');
+  assert.equal(captured.method, 'PUT');
+  assert.equal(captured.headers.get('authorization'), 'Bearer python-secret');
+  assert.equal(captured.headers.get('origin'), null);
+  assert.equal(captured.headers.get('referer'), null);
+  assert.equal(captured.headers.get('content-type'), 'application/octet-stream');
+  assert.deepEqual(Array.from(new Uint8Array(await captured.arrayBuffer())), Array.from(body));
+});
+
+test('does not call Python upload when the Worker upload token is missing', async () => {
+  const original = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; return new Response('unexpected'); };
+  try {
+    const response = await worker.fetch(new Request('https://pc.soulmdo.com/upload-api/api/v1/uploads', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+    }), { ...env(), PYTHON_UPLOAD_ORIGIN: 'https://python.example' });
+    assert.equal(response.status, 500);
+    assert.match(await response.text(), /token is not configured/);
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('marks source modules and HTML as no-store so fixes are served immediately', async () => {
+  const response = await worker.fetch(new Request('https://pc.soulmdo.com/src/api/upload.js'), env());
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  const css = await worker.fetch(new Request('https://pc.soulmdo.com/pc.css'), env());
+  assert.equal(css.headers.get('cache-control'), 'no-store');
+});
+
 test('proxies /ws to /dating-ws and preserves the WebSocket upgrade', async () => {
   const request = new Request('https://cf-pc.soulmdo.com/ws', {
     headers: {

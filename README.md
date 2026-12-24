@@ -126,7 +126,7 @@ Deletion remains Java soft-delete only: the moment is marked DELETED, underlying
 
 ## Cloudflare Workers staging
 
-The repository includes an optional staging Worker for testing a Cloudflare edge deployment of the PC frontend without changing production. `worker/cloudflare.mjs` serves browser files through Workers Static Assets and keeps `/api/*`, `/ws` and `/upload` same-origin by forwarding them to a configurable `UPSTREAM_ORIGIN`. Set that variable in the Cloudflare Worker's Variables and Secrets settings; it is not committed. See [Cloudflare PC staging](docs/cloudflare-pc-staging.md) for the path table, test checklist and production-switch cautions.
+The repository includes an optional staging Worker for testing a Cloudflare edge deployment of the PC frontend without changing production. `worker/cloudflare.mjs` serves browser files through Workers Static Assets and keeps `/api/*`, `/ws`, `/upload` and `/upload-api/*` same-origin by forwarding them to configurable origins. `/upload-api/*` goes to `PYTHON_UPLOAD_ORIGIN` (set to `https://oss.soulmdo.com` in `wrangler.jsonc`) with the `UPLOAD_API_TOKEN` Cloudflare Secret injected server-side. Source modules and HTML are served with `Cache-Control: no-store` so frontend fixes are not stuck behind the old 4-hour CDN/browser cache. Set cloud-only variables in the Cloudflare Worker's Variables and Secrets settings. See [Cloudflare PC staging](docs/cloudflare-pc-staging.md) for the path table, test checklist and production-switch cautions.
 
 ```powershell
 npm run test:worker

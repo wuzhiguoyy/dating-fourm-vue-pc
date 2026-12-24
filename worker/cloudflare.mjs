@@ -26,6 +26,17 @@ function uploadOrigin(env) {
   }
 }
 
+function pythonUploadOrigin(env) {
+  const raw = typeof env.PYTHON_UPLOAD_ORIGIN === 'string' ? env.PYTHON_UPLOAD_ORIGIN.trim() : '';
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === 'https:' ? parsed.origin : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 function websocketOriginOverride(env) {
   const raw = typeof env.WS_ORIGIN_OVERRIDE === 'string' ? env.WS_ORIGIN_OVERRIDE.trim() : '';
   if (!raw) return null;
@@ -62,14 +73,51 @@ export default {
     if (pathname.startsWith('/api/')) kind = 'api';
     else if (pathname === '/ws') kind = 'ws';
     else if (pathname === '/upload') kind = 'upload';
+    else if (pathname.startsWith('/upload-api/')) kind = 'pythonUpload';
 
-    if (!kind) return env.ASSETS.fetch(request);
+    if (!kind) {
+      const response = await env.ASSETS.fetch(request);
+      if (pathname.startsWith('/src/') || pathname === '/' || pathname === '/index.html'
+          || pathname === '/pc.css') {
+        const copy = new Response(response.body, response);
+        copy.headers.set('Cache-Control', 'no-store');
+        return copy;
+      }
+      return response;
+    }
 
     if (kind === 'upload' && request.method !== 'PUT') {
       return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'PUT' } });
     }
 
     const origin = kind === 'upload' ? uploadOrigin(env) : upstreamOrigin(env);
+    if (kind === 'pythonUpload') {
+      const pythonOrigin = pythonUploadOrigin(env);
+      const token = typeof env.UPLOAD_API_TOKEN === 'string' ? env.UPLOAD_API_TOKEN.trim() : '';
+      if (!pythonOrigin) {
+        return new Response('Python upload origin is not configured', {
+          status: 500, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      }
+      if (!token) {
+        return new Response('Python upload token is not configured', {
+          status: 500, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      }
+      const target = new URL(pythonOrigin + pathname.slice('/upload-api'.length) + incoming.search);
+      const upstreamRequest = new Request(target, request);
+      upstreamRequest.headers.delete('origin');
+      upstreamRequest.headers.delete('referer');
+      upstreamRequest.headers.delete('connection');
+      upstreamRequest.headers.set('authorization', 'Bearer ' + token);
+      addForwardedHeaders(upstreamRequest, request);
+      try {
+        return await fetch(upstreamRequest);
+      } catch (error) {
+        console.error('Worker Python upload request failed', { path: pathname, message: String(error) });
+        return new Response('Upstream unavailable', { status: 502, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      }
+    }
     if (!origin) {
       return new Response(kind === 'upload' ? 'Upload origin is not configured' : 'Upstream origin is not configured', {
         status: 500,
