@@ -13,6 +13,11 @@
 .select-option:hover{background:#f1ecdf}
 .select-option.selected{background:var(--forest);color:#fffdf7;font-weight:600}
 .select-empty{padding:12px 10px;color:#8d9a92;font-size:12px}
+.select-search{position:sticky;top:0;z-index:1;display:block;width:100%;box-sizing:border-box;height:38px;margin:0 0 4px;padding:0 10px;border:1px solid rgba(23,61,53,.16);border-radius:10px;background:#fffdf7;color:var(--ink);font:500 13px var(--sans);outline:none}
+.select-search:focus{border-color:var(--coral)}
+.select-status{padding:9px 10px;color:#8d9a92;font-size:12px}
+.select-more{display:block;width:100%;min-height:36px;padding:8px 10px;border:0;border-radius:10px;background:transparent;color:var(--forest);font:600 12px var(--sans);cursor:pointer}
+.select-more:hover{background:#f1ecdf}
 @keyframes selectPop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 .ob-age .select-field{width:100%}
 .ob-age .select-trigger{padding:0 13px}

@@ -28,8 +28,27 @@ export const api = {
   },
   dictionary: {
     listCountries: query => request('/v1/dictionaries/countries', { query }),
+    listStates: (countryId, query) => request(`/v1/dictionaries/countries/${enc(countryId)}/states`, { query }),
     listCities: (countryId, query) => request(`/v1/dictionaries/countries/${enc(countryId)}/cities`, { query }),
-    listInterestTags: query => request('/v1/dictionaries/interest-tags', { query })
+    listInterestTags: query => request('/v1/dictionaries/interest-tags', { query }),
+    async listAllCountries() {
+      const all = [];
+      for (let pageNo = 1; pageNo <= 10; pageNo += 1) {
+        const page = await this.listCountries({ pageNo, pageSize: 50 });
+        all.push(...(page.items || []));
+        if (!page.hasMore) break;
+      }
+      return all;
+    },
+    async listAllStates(countryId) {
+      const all = [];
+      for (let pageNo = 1; pageNo <= 10; pageNo += 1) {
+        const page = await this.listStates(countryId, { pageNo, pageSize: 50 });
+        all.push(...(page.items || []));
+        if (!page.hasMore) break;
+      }
+      return all;
+    }
   },
   discover: {
     getDiscoverHall: () => request('/v1/discover/hall'),
