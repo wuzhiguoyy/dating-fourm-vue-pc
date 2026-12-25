@@ -1,5 +1,6 @@
 import { loadVue } from '../lib/sfc.js';
-import { store } from '../store/index.js';
+import { store, toast } from '../store/index.js';
+import { hasAdultAccess, grantAdultAccess, revokeAdultAccess } from '../lib/adultAccess.js';
 
 export const route = Vue.reactive({ name: 'welcome', params: {} });
 export const view = Vue.shallowRef(null);
@@ -15,6 +16,7 @@ export const routes = {
   'onboarding-profile': { file: 'OnboardingProfile' },
   'onboarding-interests': { file: 'OnboardingInterests' },
   'discover': { file: 'Discover' },
+  'adult-zone': { file: 'AdultZone' },
   'discover-results': { file: 'DiscoverResults' },
   'filter': { file: 'Filter' },
   'profile': { file: 'Profile' },
@@ -39,42 +41,20 @@ export const routes = {
   'risk-ratelimit': { file: 'RiskRateLimit' },
   'risk-sensitive': { file: 'RiskSensitive' }
 };
-// English-first titles and descriptions for browser tabs, sharing and search snippets.
 const pageSeo = {
-  welcome: ['soulmdo PC — Open-Source Social & Dating App | Interest-Based Friendship', 'soulmdo PC is an open-source desktop frontend for an interest-based dating and friendship app. Discover people on your wavelength, share moments, chat privately and make WebRTC voice calls.'],
-  login: ['Log in · soulmdo PC', 'Log in to soulmdo PC with email or a Google account and keep meeting people on your wavelength.'],
-  register: ['Create account · soulmdo PC', 'Join soulmdo and start with a shared interest. Meet people on your wavelength through moments, private chat and voice calls.'],
-  'register-duplicate': ['Email already registered · soulmdo PC', 'This email already has a soulmdo account. Log in or reset the password to continue.'],
-  'forgot-email': ['Reset password · soulmdo PC', 'Enter the email you registered with to recover access to your soulmdo account.'],
-  'forgot-sent': ['Check your email · soulmdo PC', 'Your password reset email is on its way. Follow the link to choose a new password.'],
-  'reset-password': ['Set a new password · soulmdo PC', 'Choose a new password for your soulmdo account.'],
-  'reset-done': ['Password updated · soulmdo PC', 'Your password has been updated. Log in again to continue.'],
-  'onboarding-profile': ['Complete your profile · soulmdo PC', 'Add your name, age, region and photo so people on your wavelength can get to know you.'],
-  'onboarding-interests': ['Choose your interests · soulmdo PC', 'Pick the interests you love and help soulmdo recommend people who share your wavelength.'],
-  discover: ['Discover people on your wavelength · soulmdo PC', 'Start from a shared interest on soulmdo PC and discover interest-based dating and friendship recommendations.'],
-  'discover-results': ['Recommended people · soulmdo PC', 'Filter by interest, age and region to discover people on your wavelength.'],
-  filter: ['Filter people · soulmdo PC', 'Choose interests, age and region to find better matches on soulmdo PC.'],
-  profile: ['Profile · soulmdo PC', 'View a soulmdo profile, shared interests, moments and the option to start a conversation.'],
-  calling: ['Calling · soulmdo PC', 'Calling someone on soulmdo PC through a secure WebRTC voice connection.'],
-  'incoming-call': ['Incoming voice call · soulmdo PC', 'Someone is calling you on soulmdo PC. Answer or decline the voice call.'],
-  'in-call': ['Voice call · soulmdo PC', 'A live one-to-one voice call on soulmdo PC. Calls are not recorded or stored.'],
-  'in-call-relay': ['Voice call · soulmdo PC', 'A live one-to-one voice call on soulmdo PC. Calls are not recorded or stored.'],
-  conversations: ['Private messages · soulmdo PC', 'Continue a private conversation on soulmdo PC with someone on your wavelength.'],
-  'chat-actions': ['Conversation options · soulmdo PC', 'Manage this soulmdo conversation, report issues or block the other person.'],
-  chat: ['Private chat · soulmdo PC', 'Send private messages, photos and emoji, retry failed messages or start a voice call on soulmdo PC.'],
-  moments: ['Moments feed · soulmdo PC', 'See what people on your wavelength are sharing. Read posts, photos, videos and community moments.'],
-  'moment-detail': ['Post details · soulmdo PC', 'Read a moment, view its comments and like or share it with the community.'],
-  publish: ['Create a post · soulmdo PC', 'Share a photo, article or video with people on your wavelength.'],
-  'publish-choose': ['New post · soulmdo PC', 'Share a photo, article or video on soulmdo PC and record a moment of your day.'],
-  'report-sheet': ['Report · soulmdo PC', 'Report a problem on soulmdo PC and help keep the community safe.'],
-  notifications: ['Notifications · soulmdo PC', 'See private messages, likes, comments and system notifications from soulmdo.'],
-  me: ['My profile · soulmdo PC', 'Manage your soulmdo profile, posts, interests and account settings.'],
-  privacy: ['Privacy settings · soulmdo PC', 'Choose who can find you and contact you on soulmdo PC.'],
-  'account-security': ['Account security · soulmdo PC', 'Manage your email, password, login devices and restricted-account information.'],
-  blocklist: ['Blocked accounts · soulmdo PC', 'People you block on soulmdo PC cannot find you, message you or start a call with you.'],
-  'risk-banned': ['Account restricted · soulmdo PC', 'This soulmdo account has been restricted. Review the reason and appeal if you believe this is a mistake.'],
-  'risk-ratelimit': ['Too many requests · soulmdo PC', 'Soulmdo PC is receiving requests too quickly. Wait a moment and try again.'],
-  'risk-sensitive': ['Content unavailable · soulmdo PC', 'This content is not available on soulmdo PC.']
+  welcome: ['soulmdo · 同频社交与交友聊天 PC 版 | 发现同频的人', 'soulmdo.com 是同频社交与交友聊天平台。PC 端提供兴趣发现、动态广场、私信聊天、语音通话与隐私安全设置。'],
+  login: ['登录 · soulmdo 同频社交与交友聊天', '登录 soulmdo PC 端，用邮箱或 Google 账号继续认识同频的人。'],
+  register: ['创建账号 · soulmdo 同频社交与交友聊天', '注册 soulmdo，从共同兴趣开始，发现同频的人。'],
+  'forgot-email': ['找回密码 · soulmdo', '输入注册邮箱，找回你的 soulmdo 账号。'],
+  'reset-password': ['设置新密码 · soulmdo', '为你的 soulmdo 账号设置新密码。'],
+  discover: ['发现同频的人 · soulmdo 社交与交友平台', '从共同兴趣开始，在 soulmdo 发现同频的人，遇见真正聊得来的朋友。'],
+  'adult-zone': ['成人区 · soulmdo', '成人区仅向已达到所在国家或地区法定成年年龄的用户开放。'],
+  'discover-results': ['同频推荐 · soulmdo 社交与交友平台', '按兴趣、年龄和地区筛选，发现与你同频的人。'],
+  moments: ['动态广场 · soulmdo 同频社交与交友聊天', '看看同频的人正在分享什么，用文字和图片记录此刻。'],
+  conversations: ['私信聊天 · soulmdo 同频社交与交友聊天', '和同频的人保持联系，继续你们的对话。'],
+  notifications: ['通知中心 · soulmdo', '查看 soulmdo 的私信、互动和系统消息。'],
+  me: ['我的主页 · soulmdo', '管理你的 soulmdo 资料、动态与隐私设置。'],
+  'publish-choose': ['发布动态 · soulmdo', '在 soulmdo 分享图片、文章或视频，记录你的此刻。']
 };
 function applyPageSeo(name) {
   const fallback = pageSeo.welcome;
@@ -101,6 +81,11 @@ export async function resolve() {
   const currentName = routes[name] ? name : 'welcome';
   if (!meta.public && !store.token) { location.replace('#/welcome'); return; }
   if (store.token && currentName === 'welcome') { location.replace('#/discover'); return; }
+  if (currentName === 'adult-zone' && !hasAdultAccess()) {
+    toast('请先确认已达到法定成年年龄');
+    navigate('discover');
+    return;
+  }
   route.name = currentName; route.params = params;
   applyPageSeo(currentName);
   view.value = null;
@@ -118,4 +103,4 @@ export function start() {
   window.addEventListener('hashchange', resolve);
   return resolve();
 }
-export const router = { route, view, routes, navigate, resolve, start };
+export const router = { route, view, routes, navigate, resolve, start, hasAdultAccess, grantAdultAccess, revokeAdultAccess };

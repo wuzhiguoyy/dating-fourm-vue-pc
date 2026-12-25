@@ -30,8 +30,8 @@
             <h2>同频雷达</h2><p>先从共同兴趣开始，看看今天会遇见谁。</p>
             <span class="hall-arrow">开始遇见 ↗</span><span class="hall-art"></span>
           </a>
-          <button class="hall-card hall-soft hall-bubble" @click="demo('声波偶遇')">
-            <h2>声波偶遇</h2><p>先听 15 秒声音，再决定要不要聊。</p><span class="hall-glyph">◉</span>
+          <button class="hall-card hall-soft hall-bubble" aria-haspopup="dialog" @click="openAdultGate">
+            <h2>成人区</h2><p>仅限达到法定成年年龄的用户进入。</p><span class="hall-glyph">◉</span>
           </button>
           <button class="hall-card hall-soft hall-blind" @click="demo('兴趣盲盒')">
             <h2>兴趣盲盒</h2><p>抽一张今天的兴趣签。</p><span class="hall-glyph">✦</span>
@@ -72,11 +72,22 @@
       </template>
     </div>
     <BottomNav active="discover" />
+    <div v-if="adultGateOpen" class="dialog-layer" @click.self="declineAdult">
+      <div class="dialog adult-gate" role="dialog" aria-modal="true" aria-labelledby="adult-gate-title" aria-describedby="adult-gate-desc">
+        <div class="eyebrow">ADULTS ONLY · 成年确认</div>
+        <h3 id="adult-gate-title">你是否已达到法定成年年龄？</h3>
+        <p id="adult-gate-desc" class="adult-gate-desc">成人区仅向已达到所在国家或地区法定成年年龄的用户开放。未达到者请勿进入。</p>
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-ghost" @click="declineAdult">否，我未达到</button>
+          <button type="button" class="btn btn-primary" @click="confirmAdult">是，我已达到</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 <script>
 export default {
-  data() { return { hall: null, loading: true, error: '', activeCategory: '' }; },
+  data() { return { hall: null, loading: true, error: '', activeCategory: '', adultGateOpen: false }; },
   computed: {
     store() { return window.__app.store; },
     topics() { return this.hall?.topics || []; },
@@ -96,6 +107,19 @@ export default {
     talkers(count) {
       const n = Number(count || 0);
       return n >= 1000 ? (Math.round(n / 100) / 10).toString().replace(/\.0$/, '') + 'k' : String(n);
+    },
+    openAdultGate() { this.adultGateOpen = true; },
+    confirmAdult() {
+      this.adultGateOpen = false;
+      window.__app.store.toast.show = false;
+      window.__app.store.toast.msg = '';
+      window.__app.router.grantAdultAccess();
+      window.__app.router.navigate('adult-zone');
+    },
+    declineAdult() {
+      this.adultGateOpen = false;
+      window.__app.router.revokeAdultAccess();
+      window.__app.toast('未达到法定成年年龄，不能进入成人区');
     },
     demo(name) { window.__app.toast(name + ' · 原型演示'); },
     openTopic(topic) {

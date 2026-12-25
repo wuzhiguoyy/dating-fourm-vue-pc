@@ -1,4 +1,5 @@
 import { friendlyErrorMessage } from '../utils/errors.js';
+import { revokeAdultAccess } from '../lib/adultAccess.js';
 
 export const store = Vue.reactive({
   token: null,
@@ -17,5 +18,6 @@ export function clearSession() {
   store.token = null;
   store.user = null;
   store.unread = 0;
+  revokeAdultAccess();
   try { localStorage.removeItem('shengyu:session'); } catch (_) { /* storage unavailable */ }
 }
