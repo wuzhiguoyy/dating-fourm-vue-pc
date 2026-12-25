@@ -79,7 +79,7 @@
         <p id="adult-gate-desc" class="adult-gate-desc">成人区仅向已达到所在国家或地区法定成年年龄的用户开放。未达到者请勿进入。</p>
         <div class="dialog-actions">
           <button type="button" class="btn btn-ghost" @click="declineAdult">否，我未达到</button>
-          <button type="button" class="btn btn-primary" @click="confirmAdult">是，我已达到</button>
+          <button type="button" class="btn btn-primary" @click="confirmAdult">是，我已经满18岁</button>
         </div>
       </div>
     </div>
