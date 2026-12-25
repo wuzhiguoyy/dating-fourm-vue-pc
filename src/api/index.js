@@ -29,7 +29,7 @@ export const api = {
   dictionary: {
     listCountries: query => request('/v1/dictionaries/countries', { query }),
     listStates: (countryId, query) => request(`/v1/dictionaries/countries/${enc(countryId)}/states`, { query }),
-    listCities: (countryId, query) => request(`/v1/dictionaries/countries/${enc(countryId)}/cities`, { query }),
+    listCities: (stateId, query) => request(`/v1/dictionaries/states/${enc(stateId)}/cities`, { query }),
     listInterestTags: query => request('/v1/dictionaries/interest-tags', { query }),
     async listAllCountries() {
       const all = [];

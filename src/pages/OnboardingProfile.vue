@@ -106,7 +106,7 @@ export default {
       if (!append) this.cityPageNo = 1;
       this.cityLoading = true;
       try {
-        const page = await window.__app.api.dictionary.listCities(this.form.countryId, { stateId: this.form.stateId, keyword: keyword || undefined, pageNo: append ? this.cityPageNo + 1 : 1, pageSize: 50 });
+        const page = await window.__app.api.dictionary.listCities(this.form.stateId, { keyword: keyword || undefined, pageNo: append ? this.cityPageNo + 1 : 1, pageSize: 50 });
         if (token !== this.citySearchSeq) return;
         this.cities = append ? this.cities.concat(page.items || []) : (page.items || []);
         this.cityPageNo = page.pageNo || (append ? this.cityPageNo + 1 : 1);
