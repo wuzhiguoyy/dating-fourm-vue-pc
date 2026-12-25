@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173d35">
   <meta name="color-scheme" content="light">
-  <title>soulmdo PC — Open-Source Social &amp; Dating App | Interest-Based Friendship</title>
-  <meta name="description" content="soulmdo PC is the open-source desktop frontend for a global, interest-based dating and friendship app. Discover people on your wavelength, share moments, chat privately and start one-to-one WebRTC voice calls. Built with Vue 3.">
-  <meta name="keywords" content="open-source dating app,open-source social network,interest-based dating app,desktop dating app,PC social app,Vue 3 dating app,social discovery,private chat,WebRTC voice chat,voice calls,online friendship,meet people online,soulmdo">
+  <title>soulmdo · 同频社交与交友聊天 PC 版 | 发现同频的人</title>
+  <meta name="description" content="soulmdo.com 是同频社交与交友聊天平台。PC 桌面端提供兴趣发现、动态广场、私信聊天、语音通话、通知、个人主页与隐私安全设置，帮你找到真正聊得来的人。">
+  <meta name="keywords" content="soulmdo,同频社交,交友聊天,交友软件,社交平台,兴趣交友,语音聊天,私信聊天,PC社交软件,在线交友,认识新朋友">
   <meta name="author" content="soulmdo.com">
   <meta name="application-name" content="soulmdo">
   <meta name="robots" content="index,follow,max-image-preview:large">
@@ -19,24 +19,20 @@
   <link rel="manifest" href="/site.webmanifest">
 
   <meta property="og:type" content="website">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale" content="zh_CN">
   <meta property="og:site_name" content="soulmdo">
-  <meta property="og:title" content="soulmdo PC — Open-Source Social &amp; Dating App">
-  <meta property="og:description" content="Discover people on your wavelength. Moments, private chat and one-to-one WebRTC voice calls in a Vue 3 desktop app. Open source.">
+  <meta property="og:title" content="soulmdo · 同频社交与交友聊天 PC 版">
+  <meta property="og:description" content="发现同频的人，聊聊共同的兴趣。soulmdo PC 端提供发现、动态、私信、语音通话与隐私安全设置。">
   <meta property="og:url" content="https://pc.soulmdo.com/">
   <meta property="og:image" content="https://pc.soulmdo.com/og-cover.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="soulmdo PC — open-source social and dating app. Find someone on your wavelength.">
+  <meta property="og:image:alt" content="soulmdo · 听见同频，慢慢靠近。">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="soulmdo PC — Open-Source Social &amp; Dating App">
-  <meta name="twitter:description" content="Interest-based discovery, moments, private chat and WebRTC voice calls. Open-source Vue 3 desktop app.">
+  <meta name="twitter:title" content="soulmdo · 同频社交与交友聊天 PC 版">
+  <meta name="twitter:description" content="发现同频的人，聊聊共同的兴趣。soulmdo PC 端提供发现、动态、私信、语音通话与隐私安全设置。">
   <meta name="twitter:image" content="https://pc.soulmdo.com/og-cover.png">
-  <meta name="twitter:image:alt" content="soulmdo PC — open-source social and dating app">
-  <link rel="alternate" hreflang="en" href="https://pc.soulmdo.com/">
-  <link rel="alternate" hreflang="x-default" href="https://pc.soulmdo.com/">
 
   <script type="application/ld+json">
   {
@@ -48,8 +44,8 @@
         "url": "https://pc.soulmdo.com/",
         "name": "soulmdo",
         "alternateName": "soulmdo.com",
-        "description": "An open-source desktop social and dating app for meeting people on your wavelength.",
-        "inLanguage": "en",
+        "description": "同频社交与交友聊天平台",
+        "inLanguage": "zh-CN",
         "publisher": { "@id": "https://pc.soulmdo.com/#organization" }
       },
       {
@@ -57,11 +53,7 @@
         "@id": "https://pc.soulmdo.com/#organization",
         "name": "soulmdo",
         "url": "https://pc.soulmdo.com/",
-        "sameAs": [
-          "https://github.com/wuzhiguoyy/dating-fourm-vue-pc",
-          "https://github.com/wuzhiguoyy/dating-fourm-app",
-          "https://github.com/wuzhiguoyy/dating-fourm-official-website"
-        ]
+        "sameAs": ["https://gitee.com/wuzhiguo/dating-fourm-vue-pc"]
       },
       {
         "@type": "WebApplication",
@@ -69,15 +61,10 @@
         "name": "soulmdo PC",
         "url": "https://pc.soulmdo.com/",
         "applicationCategory": "SocialNetworkingApplication",
-        "applicationSubCategory": "Dating and Friendship",
         "operatingSystem": "Web",
-        "browserRequirements": "Requires JavaScript and WebRTC support for voice calls",
-        "softwareVersion": "1.0.0",
-        "license": "https://opensource.org/license/mit",
-        "codeRepository": "https://github.com/wuzhiguoyy/dating-fourm-vue-pc",
-        "isAccessibleForFree": true,
-        "inLanguage": ["en", "zh-CN"],
-        "featureList": ["Interest-based discovery", "Moments feed", "Private messaging", "Photo, article and video publishing", "Notifications", "Privacy and account security", "WebRTC voice calls"],
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": "zh-CN",
+        "featureList": ["兴趣发现", "动态广场", "私信聊天", "语音通话", "通知中心", "隐私与账号安全"],
         "publisher": { "@id": "https://pc.soulmdo.com/#organization" }
       }
     ]
@@ -98,31 +85,13 @@
   <link rel="stylesheet" href="/pc.css?v=20261224-app3">
 </head>
 <body data-layout="pc">
-  <div id="app">
-    <main style="max-width:880px;margin:0 auto;padding:64px 24px;font-family:system-ui,sans-serif;line-height:1.75;color:#173d35">
-      <p style="font-family:Georgia,serif;font-size:20px;margin:0 0 28px">soulmdo.com / PC</p>
-      <h1 style="font-family:Georgia,serif;font-size:clamp(38px,6vw,68px);line-height:1.12;letter-spacing:-.04em;margin:0 0 22px">Find someone on your wavelength.</h1>
-      <p style="font-size:18px;max-width:720px">soulmdo PC is an open-source social and dating app frontend for people who want to meet through shared interests. It is built with Vue 3 and runs in a desktop browser.</p>
-      <p style="font-size:16px;max-width:720px">Discover people who enjoy the same things, read and share moments, send private messages, publish photos, articles or videos, and make one-to-one WebRTC voice calls when you are ready.</p>
-      <h2 style="font-family:Georgia,serif;font-size:28px;margin:32px 0 10px">Open-source dating and friendship app</h2>
-      <ul style="font-size:16px;padding-left:22px">
-        <li>Interest-based discovery, filters and online-first recommendations</li>
-        <li>Moments feed, comments, likes and media publishing</li>
-        <li>Private chat with images, recall and local conversation history</li>
-        <li>Account security, privacy controls, blocking, reporting and appeals</li>
-        <li>Vue 3 frontend with no bundler; MIT licensed source on GitHub</li>
-      </ul>
-      <p style="margin-top:28px"><strong>Loading the app…</strong> If it does not open, enable JavaScript and try again.</p>
-      <p><a href="https://pc.soulmdo.com/#/login" style="color:#b64f38">Log in</a> · <a href="https://pc.soulmdo.com/#/register" style="color:#b64f38">Create an account</a> · <a href="https://github.com/wuzhiguoyy/dating-fourm-vue-pc" style="color:#b64f38">Source on GitHub</a></p>
-    </main>
-  </div>
+  <div id="app"></div>
   <noscript>
     <main style="max-width:760px;margin:60px auto;padding:0 24px;font-family:system-ui,sans-serif;line-height:1.8;color:#173d35">
-      <h1>soulmdo PC — open-source social and dating app</h1>
-      <p>soulmdo PC is a desktop frontend for an interest-based global dating and friendship community. Discover people on your wavelength, read and share moments, send private messages and start one-to-one WebRTC voice calls.</p>
-      <p>Build with Vue 3, no bundler required. Source code is open on GitHub under the MIT License.</p>
-      <p><a href="https://pc.soulmdo.com/#/login">Log in to soulmdo PC</a> · <a href="https://pc.soulmdo.com/#/register">Create an account</a></p>
-      <p>Open-source repository: <a href="https://github.com/wuzhiguoyy/dating-fourm-vue-pc">GitHub — soulmdo PC</a></p>
+      <h1>soulmdo · 同频社交与交友聊天</h1>
+      <p>soulmdo.com 是一个从共同兴趣出发的社交与交友平台，提供发现同频的人、动态广场、私信聊天、语音通话、通知与隐私安全设置。</p>
+      <p><a href="https://pc.soulmdo.com/#/login">登录 soulmdo PC 端</a> · <a href="https://pc.soulmdo.com/#/register">创建账号</a></p>
+      <p>开源地址：<a href="https://gitee.com/wuzhiguo/dating-fourm-vue-pc">Gitee · soulmdo PC</a></p>
     </main>
   </noscript>
   <script src="/vendor/vue.global.prod.js"></script>
