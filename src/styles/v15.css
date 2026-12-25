@@ -183,6 +183,8 @@ body.is-busy{overflow:hidden}
 
 /* Adult zone entry: age confirmation and the gated landing page. */
 .adult-gate-desc{margin:0 0 4px;color:var(--muted);font-size:12.5px;line-height:1.8}
+.adult-gate-layer{align-items:center;padding:24px;box-sizing:border-box}
+.adult-gate-layer .adult-gate{max-width:400px;max-height:calc(100vh - 48px);border-radius:24px;padding:24px 22px;box-shadow:0 24px 70px rgba(8,28,23,.24)}
 .adult-zone-pass{display:inline-flex;align-items:center;gap:7px;margin:15px 0 19px;padding:7px 12px;border:1px solid rgba(23,61,53,.14);border-radius:999px;background:rgba(191,217,208,.25);color:#2e5a4c;font-size:11px;font-weight:600}
 .adult-zone-dot{width:7px;height:7px;border-radius:50%;background:#5d8b73;box-shadow:0 0 0 4px rgba(93,139,115,.14)}
 .adult-zone-categories{display:grid;gap:10px;margin-bottom:16px}

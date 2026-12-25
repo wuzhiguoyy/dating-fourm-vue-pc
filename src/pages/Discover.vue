@@ -72,7 +72,7 @@
       </template>
     </div>
     <BottomNav active="discover" />
-    <div v-if="adultGateOpen" class="dialog-layer" @click.self="declineAdult">
+    <div v-if="adultGateOpen" class="dialog-layer adult-gate-layer" @click.self="declineAdult">
       <div class="dialog adult-gate" role="dialog" aria-modal="true" aria-labelledby="adult-gate-title" aria-describedby="adult-gate-desc">
         <div class="eyebrow">ADULTS ONLY · 成年确认</div>
         <h3 id="adult-gate-title">你是否已达到法定成年年龄？</h3>
