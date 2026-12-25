@@ -1,15 +1,15 @@
-import { store, toast, clearSession } from './store/index.js';
-import { api } from './api/index.js';
-import { router, route, view, navigate } from './router/index.js';
-import { refreshAccess } from './api/http.js';
-import { loadVueFile } from './lib/sfc.js';
-import { fmt, photo } from './utils/index.js';
-import { localChat } from './store/chat.js';
-import { uploadImage, uploadVideo, clearVideoUploadResume, hasPendingVideoUpload } from './api/upload.js';
-import { signal } from './realtime/signal.js';
-import { call } from './realtime/call.js';
-import { friendlyErrorMessage } from './utils/errors.js';
-import { renderGoogleButton } from './google-auth.js';
+import { store, toast, clearSession } from './store/index.js?v=20261225-1';
+import { api } from './api/index.js?v=20261225-1';
+import { router, route, view, navigate } from './router/index.js?v=20261225-1';
+import { refreshAccess } from './api/http.js?v=20261225-1';
+import { loadVueFile } from './lib/sfc.js?v=20261225-1';
+import { fmt, photo } from './utils/index.js?v=20261225-1';
+import { localChat } from './store/chat.js?v=20261225-1';
+import { uploadImage, uploadVideo, clearVideoUploadResume, hasPendingVideoUpload } from './api/upload.js?v=20261225-1';
+import { signal } from './realtime/signal.js?v=20261225-1';
+import { call } from './realtime/call.js?v=20261225-1';
+import { friendlyErrorMessage } from './utils/errors.js?v=20261225-1';
+import { renderGoogleButton } from './google-auth.js?v=20261225-1';
 
 
 window.__app = { store, toast, api, router, util: { fmt, photo }, chat: localChat, uploadImage, uploadVideo, clearVideoUploadResume, hasPendingVideoUpload, signal, call, friendlyErrorMessage, clearSession, googleAuth: { renderGoogleButton } };

@@ -1,8 +1,8 @@
-import { store, toast } from '../store/index.js';
-import { localChat } from '../store/chat.js';
-import { playMessageReceived } from './audio.js';
-import { friendlyErrorMessage } from '../utils/errors.js';
-import { refreshAccess } from '../api/http.js';
+import { store, toast } from '../store/index.js?v=20261225-1';
+import { localChat } from '../store/chat.js?v=20261225-1';
+import { playMessageReceived } from './audio.js?v=20261225-1';
+import { friendlyErrorMessage } from '../utils/errors.js?v=20261225-1';
+import { refreshAccess } from '../api/http.js?v=20261225-1';
 
 export const signalState = Vue.reactive({
   connected: false,

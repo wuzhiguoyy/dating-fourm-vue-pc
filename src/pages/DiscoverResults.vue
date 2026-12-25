@@ -82,7 +82,7 @@ export default {
         const page = await window.__app.api.discover.discoverUsers(this.buildBody(pageNo));
         if (pageNo === 1) this.items = page.items || []; else this.items.push(...(page.items || []));
         this.total = page.total ?? this.items.length; this.hasMore = Boolean(page.hasMore); this.pageNo = pageNo;
-      } catch (e) { this.error = e.message; }
+      } catch (e) { this.error = window.__app.friendlyErrorMessage(e); }
       finally { this.loading = false; }
     },
     async loadMore() {

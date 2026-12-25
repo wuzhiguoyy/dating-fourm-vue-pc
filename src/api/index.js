@@ -1,4 +1,4 @@
-import { request } from './http.js';
+import { request } from './http.js?v=20261225-1';
 
 const enc = encodeURIComponent;
 export const api = {

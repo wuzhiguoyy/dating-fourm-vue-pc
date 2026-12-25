@@ -87,7 +87,7 @@ export default {
         this.user = await window.__app.api.profile.getMyProfile(); window.__app.store.user = this.user;
         await this.loadMoments();
         try { window.__app.store.unread = (await window.__app.api.notifications.getUnreadCount()).count; } catch (_) {}
-      } catch (e) { this.error = e.message; }
+      } catch (e) { this.error = window.__app.friendlyErrorMessage(e); }
       finally { this.loading = false; }
     },
     async loadMoments() {

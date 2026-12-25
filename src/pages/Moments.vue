@@ -87,7 +87,7 @@ export default {
         const page = await window.__app.api.moments.listMoments(this.query(pageNo));
         if (pageNo === 1) this.items = page.items || []; else this.items.push(...(page.items || []));
         this.total = page.total ?? this.items.length; this.pageNo = pageNo;
-      } catch (e) { this.error = e.message; if (pageNo === 1) this.items = []; }
+      } catch (e) { this.error = window.__app.friendlyErrorMessage(e); if (pageNo === 1) this.items = []; }
       finally { this.loading = false; }
     },
     async loadMore() { if (this.loadingMore) return; this.loadingMore = true; try { await this.load(this.pageNo + 1); } finally { this.loadingMore = false; } },

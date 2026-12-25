@@ -34,7 +34,7 @@ export default {
         window.__app.store.user = await window.__app.api.profile.getMyProfile();
         window.__app.toast('欢迎回来');
         navigate(window.__app.store.user.onboardingCompleted ? 'discover' : 'onboarding-profile');
-      } catch (e) { this.error = e.message; } finally { this.googleLoading = false; }
+      } catch (e) { this.error = window.__app.friendlyErrorMessage(e); } finally { this.googleLoading = false; }
     },
     async submit() {
       if (this.googleLoading) return;
@@ -46,7 +46,7 @@ export default {
         window.__app.store.user = await window.__app.api.profile.getMyProfile();
         window.__app.toast('欢迎回来');
         navigate(window.__app.store.user.onboardingCompleted ? 'discover' : 'onboarding-profile');
-      } catch (e) { this.error = e.message; } finally { this.loading = false; }
+      } catch (e) { this.error = window.__app.friendlyErrorMessage(e); } finally { this.loading = false; }
     }
   }
 };

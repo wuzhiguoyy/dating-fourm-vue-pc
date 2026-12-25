@@ -1,4 +1,4 @@
-import { store } from './index.js';
+import { store } from './index.js?v=20261225-1';
 
 const DB_NAME = 'shengyu-local-chat';
 const DB_VERSION = 2;

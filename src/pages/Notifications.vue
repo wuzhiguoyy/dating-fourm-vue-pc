@@ -48,7 +48,7 @@ export default {
   async mounted() { await this.load(1); await this.refreshUnread(); },
   methods: {
     typeLabel(t) { return ({ DIRECT_MESSAGE: '私信', LIKE: '点赞', COMMENT: '评论', SYSTEM: '系统' })[t] || t; },
-    async load(pageNo) { this.error=''; try { const page = await window.__app.api.notifications.listNotifications({ category: this.category, pageNo, pageSize: 20 }); if (pageNo===1) this.items=page.items||[]; else this.items.push(...(page.items||[])); this.total=page.total ?? this.items.length; this.pageNo=pageNo; } catch(e) { this.error=e.message; } finally { this.loading=false; } },
+    async load(pageNo) { this.error=''; try { const page = await window.__app.api.notifications.listNotifications({ category: this.category, pageNo, pageSize: 20 }); if (pageNo===1) this.items=page.items||[]; else this.items.push(...(page.items||[])); this.total=page.total ?? this.items.length; this.pageNo=pageNo; } catch(e) { this.error = window.__app.friendlyErrorMessage(e); } finally { this.loading=false; } },
     async setCategory(c) { this.category=c; this.loading=true; this.pageNo=1; await this.load(1); },
     async refreshUnread() { try { window.__app.store.unread = (await window.__app.api.notifications.getUnreadCount()).count; } catch (_) {} },
     async readOne(n) { if (!n.read) { try { await window.__app.api.notifications.markNotificationRead(n.notificationId); n.read=true; await this.refreshUnread(); } catch(e) { window.__app.toast(e.message); } } },

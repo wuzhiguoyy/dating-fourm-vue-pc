@@ -21,7 +21,7 @@ export default {
     this.form.maxAge = p.maxAge ? Number(p.maxAge) : null;
     this.form.countryId = p.countryId || '';
     this.form.interestTagIds = p.tags ? p.tags.split(',').filter(Boolean) : [];
-    try { const [c, t] = await Promise.all([window.__app.api.dictionary.listAllCountries(), window.__app.api.dictionary.listInterestTags({ pageNo: 1, pageSize: 50 })]); this.countries = c; this.tags = t.items || []; await this.preview(); } catch (e) { this.error = e.message; }
+    try { const [c, t] = await Promise.all([window.__app.api.dictionary.listAllCountries(), window.__app.api.dictionary.listInterestTags({ pageNo: 1, pageSize: 50 })]); this.countries = c; this.tags = t.items || []; await this.preview(); } catch (e) { this.error = window.__app.friendlyErrorMessage(e); }
   },
   methods: {
     body() { const b = { pageNo: 1, pageSize: 1 }; if (this.form.gender) b.gender = this.form.gender; if (this.form.minAge) b.minAge = this.form.minAge; if (this.form.maxAge) b.maxAge = this.form.maxAge; if (this.form.countryId) b.countryId = this.form.countryId; if (this.form.interestTagIds.length) b.interestTagIds = this.form.interestTagIds; return b; },
@@ -32,7 +32,7 @@ export default {
     async apply() {
       this.loading = true; this.error = '';
       try { const b = this.body(); delete b.pageNo; delete b.pageSize; await window.__app.api.discover.discoverUsers({ ...b, pageNo: 1, pageSize: 20 }); const q = {}; if (b.gender) q.gender = b.gender; if (b.minAge) q.minAge = b.minAge; if (b.maxAge) q.maxAge = b.maxAge; if (b.countryId) q.countryId = b.countryId; if (b.interestTagIds) q.tags = b.interestTagIds.join(','); const keyword = window.__app.router.route.params.keyword; if (keyword) q.keyword = keyword; navigate('discover-results', q); }
-      catch (e) { this.error = e.message; } finally { this.loading = false; }
+      catch (e) { this.error = window.__app.friendlyErrorMessage(e); } finally { this.loading = false; }
     }
   }
 };

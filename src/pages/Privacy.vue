@@ -6,7 +6,7 @@
 <script>
 export default {
   data() { return { switches: [['allowDm','允许接收私信','关闭后，他人不能向你发起私信；不影响你主动联系对方。'],['allowVoiceInvite','接收语音邀请','关闭后，他人不能向你发起语音邀请。'],['showOnline','展示在线状态','关闭后，你的在线标识在他人眼中恒为离线。'],['showInDiscover','在发现页展示主页','关闭后，你的主页不会出现在发现列表。']], form: { allowDm:false, allowVoiceInvite:false, showOnline:false, showInDiscover:false }, loading:true, saving:false, error:'' }; },
-  async mounted() { try { const p = await window.__app.api.privacy.getPrivacySetting(); this.form = { allowDm:!!p.allowDm, allowVoiceInvite:!!p.allowVoiceInvite, showOnline:!!p.showOnline, showInDiscover:!!p.showInDiscover }; } catch(e) { this.error=e.message; } finally { this.loading=false; } },
-  methods: { back(){ history.back(); }, async save(){ this.saving=true; this.error=''; try { await window.__app.api.privacy.updatePrivacySetting(this.form); window.__app.toast('隐私设置已保存'); } catch(e){ this.error=e.message; } finally { this.saving=false; } } }
+  async mounted() { try { const p = await window.__app.api.privacy.getPrivacySetting(); this.form = { allowDm:!!p.allowDm, allowVoiceInvite:!!p.allowVoiceInvite, showOnline:!!p.showOnline, showInDiscover:!!p.showInDiscover }; } catch(e) { this.error = window.__app.friendlyErrorMessage(e); } finally { this.loading=false; } },
+  methods: { back(){ history.back(); }, async save(){ this.saving=true; this.error=''; try { await window.__app.api.privacy.updatePrivacySetting(this.form); window.__app.toast('隐私设置已保存'); } catch(e){ this.error = window.__app.friendlyErrorMessage(e); } finally { this.saving=false; } } }
 };
 </script>

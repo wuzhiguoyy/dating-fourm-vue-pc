@@ -15,7 +15,7 @@ export default {
       try {
         let renderGoogleButton = window.__app.googleAuth?.renderGoogleButton;
         if (!renderGoogleButton) {
-          const googleAuth = await import('/src/google-auth.js');
+          const googleAuth = await import('/src/google-auth.js?v=20261225-1');
           renderGoogleButton = googleAuth.renderGoogleButton;
         }
         await renderGoogleButton(this.$refs.button, credential => this.$emit('credential', credential));

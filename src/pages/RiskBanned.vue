@@ -12,8 +12,8 @@ export default {
   computed: { util(){ return window.__app.util; } },
   async mounted(){
     try { const wanted=window.__app.router.route.params.sanctionId; const res=await window.__app.api.account.getAccountRestrictions(); const items=res.items||[]; this.restriction=(wanted&&items.find(x=>x.sanctionId===wanted))||items.find(x=>x.appealAllowed && !x.appealId)||null; }
-    catch(e){ this.error=e.message; } finally { this.loading=false; }
+    catch(e){ this.error = window.__app.friendlyErrorMessage(e); } finally { this.loading=false; }
   },
-  methods: { back(){ history.back(); }, async submit(){ this.sending=true; this.error=''; try { this.result=await window.__app.api.appeals.submitAppeal({sanctionId:this.restriction.sanctionId,content:this.content}); this.restriction.appealId=this.result.appealId; this.restriction.appealStatus='SUBMITTED'; window.__app.toast('申诉已提交'); } catch(e){ this.error=e.message; } finally { this.sending=false; } } }
+  methods: { back(){ history.back(); }, async submit(){ this.sending=true; this.error=''; try { this.result=await window.__app.api.appeals.submitAppeal({sanctionId:this.restriction.sanctionId,content:this.content}); this.restriction.appealId=this.result.appealId; this.restriction.appealStatus='SUBMITTED'; window.__app.toast('申诉已提交'); } catch(e){ this.error = window.__app.friendlyErrorMessage(e); } finally { this.sending=false; } } }
 };
 </script>

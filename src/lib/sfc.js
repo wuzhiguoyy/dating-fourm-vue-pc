@@ -1,7 +1,9 @@
 const cache = new Map();
+export const ASSET_VERSION = '20261225-1';
 export async function loadVueFile(path) {
   if (cache.has(path)) return cache.get(path);
-  const response = await fetch(path);
+  const versionedPath = path + (path.includes('?') ? '&' : '?') + 'v=' + ASSET_VERSION;
+  const response = await fetch(versionedPath, { cache: 'no-store' });
   if (!response.ok) throw new Error('页面不存在：' + path);
   const source = await response.text();
   // 页面内允许使用 <template v-if/v-for>；必须取 script 之前的最后一个 </template>，

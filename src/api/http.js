@@ -1,5 +1,5 @@
-import { store, clearSession } from '../store/index.js';
-import { friendlyErrorMessage } from '../utils/errors.js';
+import { store, clearSession } from '../store/index.js?v=20261225-1';
+import { friendlyErrorMessage } from '../utils/errors.js?v=20261225-1';
 import {
   CLIENT_PUBLIC_KEY_HEADER,
   decryptResponsePayload,
@@ -7,7 +7,7 @@ import {
   getClientPublicKeyHeader,
   isEncryptedPayload,
   resetServerKey
-} from './crypto.js';
+} from './crypto.js?v=20261225-1';
 
 let refreshing = null;
 function queryString(query) {

@@ -22,7 +22,7 @@ export default {
         const resolved = await window.__app.api.moments.resolveShare(this.shareToken);
         this.id = String(resolved?.momentId || '');
       } catch (e) {
-        this.error = e.message;
+        this.error = window.__app.friendlyErrorMessage(e);
         this.loading = false;
         return;
       }
@@ -32,7 +32,7 @@ export default {
   },
   methods: {
     back() { history.back(); },
-    async loadMoment() { try { this.moment = await window.__app.api.moments.getMomentDetail(this.id); } catch (e) { this.error = e.message; } },
+    async loadMoment() { try { this.moment = await window.__app.api.moments.getMomentDetail(this.id); } catch (e) { this.error = window.__app.friendlyErrorMessage(e); } },
     async loadComments() { try { const page = await window.__app.api.comments.listComments(this.id, { pageNo: 1, pageSize: 50 }); this.comments = page.items || []; } catch (e) { window.__app.toast(e.message); } },
     async toggleLike() { try { const res = this.moment.likedByMe ? await window.__app.api.moments.unlikeMoment(this.id) : await window.__app.api.moments.likeMoment(this.id); this.moment.likedByMe = res.liked; this.moment.likeCount = res.likeCount; } catch (e) { window.__app.toast(e.message); } },
     startReply(c) { this.replyTo = c; },

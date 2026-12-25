@@ -1,6 +1,6 @@
-import { loadVue } from '../lib/sfc.js';
-import { store, toast } from '../store/index.js';
-import { hasAdultAccess, grantAdultAccess, revokeAdultAccess } from '../lib/adultAccess.js';
+import { loadVue } from '../lib/sfc.js?v=20261225-1';
+import { store, toast } from '../store/index.js?v=20261225-1';
+import { hasAdultAccess, grantAdultAccess, revokeAdultAccess } from '../lib/adultAccess.js?v=20261225-1';
 
 export const route = Vue.reactive({ name: 'welcome', params: {} });
 export const view = Vue.shallowRef(null);

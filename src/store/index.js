@@ -1,5 +1,5 @@
-import { friendlyErrorMessage } from '../utils/errors.js';
-import { revokeAdultAccess } from '../lib/adultAccess.js';
+import { friendlyErrorMessage } from '../utils/errors.js?v=20261225-1';
+import { revokeAdultAccess } from '../lib/adultAccess.js?v=20261225-1';
 
 export const store = Vue.reactive({
   token: null,

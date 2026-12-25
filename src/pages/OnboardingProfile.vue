@@ -87,7 +87,7 @@ export default {
       this.selectedCityLabel = profile.cityName || '';
       if (this.form.countryId) await this.loadStates();
       if (this.form.stateId) await this.loadCities();
-    } catch (e) { this.error = e.message; }
+    } catch (e) { this.error = window.__app.friendlyErrorMessage(e, '资料加载没有成功，请刷新后重试'); }
   },
   beforeUnmount() { clearTimeout(this.citySearchTimer); },
   methods: {
@@ -136,7 +136,7 @@ export default {
         if (this.form.avatarMediaId) body.avatarMediaId = this.form.avatarMediaId;
         const profile = await window.__app.api.profile.updateBasicProfile(body);
         window.__app.store.user = profile; navigate('onboarding-interests');
-      } catch (e) { this.error = e.message; } finally { this.saving = false; }
+      } catch (e) { this.error = window.__app.friendlyErrorMessage(e, '资料没有保存成功，请稍后再试'); } finally { this.saving = false; }
     }
   }
 };

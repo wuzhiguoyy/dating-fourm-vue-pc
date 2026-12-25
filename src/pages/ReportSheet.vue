@@ -15,7 +15,7 @@ export default {
       if (!this.targetId) { this.error='缺少举报对象'; return; }
       this.sending=true; this.error='';
       try { const res=await window.__app.api.reports.submitReport({targetType:this.targetType,targetId:this.targetId,reasonCode:this.reasonCode,description:this.description||undefined}); this.result=res; window.__app.toast(res.status==='MERGED'?'已合并到 24 小时内的举报':'举报已提交'); }
-      catch(e){ this.error=e.message; } finally { this.sending=false; }
+      catch(e){ this.error = window.__app.friendlyErrorMessage(e); } finally { this.sending=false; }
     }
   }
 };

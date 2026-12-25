@@ -18,6 +18,6 @@
 const { navigate } = window.__app.router;
 export default {
   data() { return { token: window.__app.router.route.params.token || '', newPassword: '', confirmPassword: '', loading: false, error: '' }; },
-  methods: { async submit() { if (this.newPassword !== this.confirmPassword) { this.error = '两次输入的密码不一致'; return; } this.loading = true; this.error = ''; try { await window.__app.api.auth.resetPassword({ token: this.token, newPassword: this.newPassword, confirmPassword: this.confirmPassword }); window.__app.store.token = null; try { localStorage.removeItem('shengyu:session'); } catch (_) {} navigate('reset-done'); } catch (e) { this.error = e.message; } finally { this.loading = false; } } }
+  methods: { async submit() { if (this.newPassword !== this.confirmPassword) { this.error = '两次输入的密码不一致'; return; } this.loading = true; this.error = ''; try { await window.__app.api.auth.resetPassword({ token: this.token, newPassword: this.newPassword, confirmPassword: this.confirmPassword }); window.__app.store.token = null; try { localStorage.removeItem('shengyu:session'); } catch (_) {} navigate('reset-done'); } catch (e) { this.error = window.__app.friendlyErrorMessage(e); } finally { this.loading = false; } } }
 };
 </script>

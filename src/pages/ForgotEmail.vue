@@ -16,5 +16,5 @@
 </template>
 <script>
 const { navigate } = window.__app.router;
-export default { data() { return { email: '', loading: false, error: '' }; }, methods: { async submit() { this.loading = true; this.error = ''; try { await window.__app.api.auth.forgotPassword({ email: this.email.trim() }); navigate('forgot-sent', { email: this.email.trim() }); } catch (e) { this.error = e.message; } finally { this.loading = false; } } } };
+export default { data() { return { email: '', loading: false, error: '' }; }, methods: { async submit() { this.loading = true; this.error = ''; try { await window.__app.api.auth.forgotPassword({ email: this.email.trim() }); navigate('forgot-sent', { email: this.email.trim() }); } catch (e) { this.error = window.__app.friendlyErrorMessage(e); } finally { this.loading = false; } } } };
 </script>

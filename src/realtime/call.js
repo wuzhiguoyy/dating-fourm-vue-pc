@@ -1,8 +1,8 @@
-import { toast, store } from '../store/index.js';
-import { api } from '../api/index.js';
-import { signal, on } from './signal.js';
-import { startIncomingRing, startRingback, stopCallAudio, playConnectedCue } from './audio.js';
-import { friendlyErrorMessage } from '../utils/errors.js';
+import { toast, store } from '../store/index.js?v=20261225-1';
+import { api } from '../api/index.js?v=20261225-1';
+import { signal, on } from './signal.js?v=20261225-1';
+import { startIncomingRing, startRingback, stopCallAudio, playConnectedCue } from './audio.js?v=20261225-1';
+import { friendlyErrorMessage } from '../utils/errors.js?v=20261225-1';
 
 const CALL_STATES = new Set(['calling', 'ringing', 'connecting', 'active']);
 export const callState = Vue.reactive({

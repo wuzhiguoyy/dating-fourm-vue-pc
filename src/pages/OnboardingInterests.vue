@@ -11,7 +11,7 @@
 const { navigate } = window.__app.router;
 export default {
   data() { return { tags: [], selected: [], bio: '', saving: false, error: '' }; },
-  async mounted() { try { const [profile, tags] = await Promise.all([window.__app.api.profile.getMyProfile(), window.__app.api.dictionary.listInterestTags({ pageNo: 1, pageSize: 50 })]); this.bio = profile.bio || ''; this.selected = (profile.interestTags || []).map(t => String(t.tagId)); this.tags = tags.items || []; } catch (e) { this.error = e.message; } },
+  async mounted() { try { const [profile, tags] = await Promise.all([window.__app.api.profile.getMyProfile(), window.__app.api.dictionary.listInterestTags({ pageNo: 1, pageSize: 50 })]); this.bio = profile.bio || ''; this.selected = (profile.interestTags || []).map(t => String(t.tagId)); this.tags = tags.items || []; } catch (e) { this.error = window.__app.friendlyErrorMessage(e); } },
   methods: {
     toggle(id) { const v = String(id); const i = this.selected.indexOf(v); if (i >= 0) this.selected.splice(i, 1); else this.selected.push(v); },
     goBack() { navigate('onboarding-profile'); },
@@ -19,7 +19,7 @@ export default {
       if (this.selected.length < 2 || this.selected.length > 5) { this.error = '请选择 2–5 个兴趣'; return; }
       this.saving = true; this.error = '';
       try { await window.__app.api.profile.updateInterests({ interestTagIds: this.selected, bio: this.bio }); await window.__app.api.profile.completeOnboarding({}); window.__app.store.user = await window.__app.api.profile.getMyProfile(); window.__app.toast('欢迎来到 soulmdo.com'); navigate('discover'); }
-      catch (e) { this.error = e.message; } finally { this.saving = false; }
+      catch (e) { this.error = window.__app.friendlyErrorMessage(e); } finally { this.saving = false; }
     }
   }
 };

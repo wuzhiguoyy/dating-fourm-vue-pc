@@ -101,7 +101,7 @@ export default {
     async load() {
       this.loading = true; this.error = '';
       try { this.hall = await window.__app.api.discover.getDiscoverHall(); }
-      catch (e) { this.error = e.message; }
+      catch (e) { this.error = window.__app.friendlyErrorMessage(e); }
       finally { this.loading = false; }
     },
     talkers(count) {

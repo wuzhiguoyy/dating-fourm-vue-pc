@@ -1,6 +1,6 @@
-import { api } from './index.js';
-import { friendlyErrorMessage } from '../utils/errors.js';
-import { store } from '../store/index.js';
+import { api } from './index.js?v=20261225-1';
+import { friendlyErrorMessage } from '../utils/errors.js?v=20261225-1';
+import { store } from '../store/index.js?v=20261225-1';
 
 // 与服务端 MediaServiceImpl 的 30MB 阈值保持一致：小视频只做一次 PUT。
 const VIDEO_MULTIPART_THRESHOLD_BYTES = 30 * 1024 * 1024;

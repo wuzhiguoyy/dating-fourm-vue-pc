@@ -18,7 +18,7 @@ export default {
   computed: { util() { return window.__app.util; }, mine() { return this.id === window.__app.store.user?.userId; } },
   async mounted() {
     try { this.user = await window.__app.api.users.getUserProfile(this.id); }
-    catch (e) { this.error = e.message; } finally { this.loading = false; }
+    catch (e) { this.error = window.__app.friendlyErrorMessage(e); } finally { this.loading = false; }
   },
   methods: {
     back() { history.back(); },

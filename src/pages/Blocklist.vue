@@ -12,7 +12,7 @@ export default {
   async mounted(){ await this.load(1); },
   methods: {
     back(){ history.back(); },
-    async load(pageNo){ try { const page=await window.__app.api.blocks.listBlocks({pageNo,pageSize:20}); if(pageNo===1) this.items=page.items||[]; else this.items.push(...(page.items||[])); this.total=page.total??this.items.length; this.pageNo=pageNo; } catch(e){ this.error=e.message; } finally { this.loading=false; } },
+    async load(pageNo){ try { const page=await window.__app.api.blocks.listBlocks({pageNo,pageSize:20}); if(pageNo===1) this.items=page.items||[]; else this.items.push(...(page.items||[])); this.total=page.total??this.items.length; this.pageNo=pageNo; } catch(e){ this.error = window.__app.friendlyErrorMessage(e); } finally { this.loading=false; } },
     async unblock(b){ this.busy=b.userId; try { await window.__app.api.blocks.unblockUser(b.userId); this.items=this.items.filter(x=>x.userId!==b.userId); this.total-=1; window.__app.toast('已解除拉黑'); } catch(e){ window.__app.toast(e.message); } finally { this.busy=null; } }
   }
 };

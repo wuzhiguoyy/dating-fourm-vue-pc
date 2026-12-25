@@ -37,7 +37,7 @@ export default {
         window.__app.store.user = await window.__app.api.profile.getMyProfile();
         window.__app.toast('Google 登录成功');
         navigate(window.__app.store.user.onboardingCompleted ? 'discover' : 'onboarding-profile');
-      } catch (e) { this.error = e.message; } finally { this.googleLoading = false; }
+      } catch (e) { this.error = window.__app.friendlyErrorMessage(e); } finally { this.googleLoading = false; }
     },
     async sendCode() {
       if (!this.email) { this.error = '请先输入邮箱'; return; }
@@ -46,7 +46,7 @@ export default {
         const res = await window.__app.api.auth.sendRegisterEmailCode({ email: this.email.trim() });
         this.countdown = res.resendAfterSeconds || 60; window.__app.toast('验证码已发送，10 分钟内有效');
         clearInterval(this.timer); this.timer = setInterval(() => { this.countdown -= 1; if (this.countdown <= 0) clearInterval(this.timer); }, 1000);
-      } catch (e) { this.error = e.message; } finally { this.sending = false; }
+      } catch (e) { this.error = window.__app.friendlyErrorMessage(e); } finally { this.sending = false; }
     },
     async submit() {
       if (this.googleLoading) return;
@@ -59,7 +59,7 @@ export default {
         window.__app.store.user = await window.__app.api.profile.getMyProfile();
         navigate('onboarding-profile'); window.__app.toast('账号已创建');
       } catch (e) {
-        this.error = e.message;
+        this.error = window.__app.friendlyErrorMessage(e);
         if ((e.code || '').includes('EMAIL') && (e.code || '').includes('EXIST')) navigate('register-duplicate', { email: this.email });
       } finally { this.loading = false; }
     }

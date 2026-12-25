@@ -4,10 +4,10 @@
  * 提示音以压缩后的内嵌 MP3 播放，不依赖额外的服务器路由。
  * 音频只作为功能提示；不录音、不上传，不进入通话或消息元数据。
  */
-import incoming from './audio-data/incoming.js';
-import ringback from './audio-data/ringback.js';
-import connected from './audio-data/connected.js';
-import message from './audio-data/message.js';
+import incoming from './audio-data/incoming.js?v=20261225-1';
+import ringback from './audio-data/ringback.js?v=20261225-1';
+import connected from './audio-data/connected.js?v=20261225-1';
+import message from './audio-data/message.js?v=20261225-1';
 
 const FILES = {
   incoming: 'data:audio/mpeg;base64,' + incoming,
