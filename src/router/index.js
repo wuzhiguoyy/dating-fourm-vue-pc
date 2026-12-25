@@ -17,6 +17,9 @@ export const routes = {
   'onboarding-interests': { file: 'OnboardingInterests' },
   'discover': { file: 'Discover' },
   'adult-zone': { file: 'AdultZone' },
+  'adult-movies': { file: 'AdultCategory' },
+  'adult-dramas': { file: 'AdultCategory' },
+  'adult-photos': { file: 'AdultCategory' },
   'discover-results': { file: 'DiscoverResults' },
   'filter': { file: 'Filter' },
   'profile': { file: 'Profile' },
@@ -49,6 +52,9 @@ const pageSeo = {
   'reset-password': ['设置新密码 · soulmdo', '为你的 soulmdo 账号设置新密码。'],
   discover: ['发现同频的人 · soulmdo 社交与交友平台', '从共同兴趣开始，在 soulmdo 发现同频的人，遇见真正聊得来的朋友。'],
   'adult-zone': ['成人区 · soulmdo', '成人区仅向已达到所在国家或地区法定成年年龄的用户开放。'],
+  'adult-movies': ['电影 · 成人区 · soulmdo', '成人区电影分类，仅向已达到法定成年年龄的用户开放。'],
+  'adult-dramas': ['短剧 · 成人区 · soulmdo', '成人区短剧分类，仅向已达到法定成年年龄的用户开放。'],
+  'adult-photos': ['美图 · 成人区 · soulmdo', '成人区美图分类，仅向已达到法定成年年龄的用户开放。'],
   'discover-results': ['同频推荐 · soulmdo 社交与交友平台', '按兴趣、年龄和地区筛选，发现与你同频的人。'],
   moments: ['动态广场 · soulmdo 同频社交与交友聊天', '看看同频的人正在分享什么，用文字和图片记录此刻。'],
   conversations: ['私信聊天 · soulmdo 同频社交与交友聊天', '和同频的人保持联系，继续你们的对话。'],
@@ -81,7 +87,7 @@ export async function resolve() {
   const currentName = routes[name] ? name : 'welcome';
   if (!meta.public && !store.token) { location.replace('#/welcome'); return; }
   if (store.token && currentName === 'welcome') { location.replace('#/discover'); return; }
-  if (currentName === 'adult-zone' && !hasAdultAccess()) {
+  if (['adult-zone', 'adult-movies', 'adult-dramas', 'adult-photos'].includes(currentName) && !hasAdultAccess()) {
     toast('请先确认已达到法定成年年龄');
     navigate('discover');
     return;

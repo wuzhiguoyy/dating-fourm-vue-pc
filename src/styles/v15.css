@@ -185,12 +185,23 @@ body.is-busy{overflow:hidden}
 .adult-gate-desc{margin:0 0 4px;color:var(--muted);font-size:12.5px;line-height:1.8}
 .adult-zone-pass{display:inline-flex;align-items:center;gap:7px;margin:15px 0 19px;padding:7px 12px;border:1px solid rgba(23,61,53,.14);border-radius:999px;background:rgba(191,217,208,.25);color:#2e5a4c;font-size:11px;font-weight:600}
 .adult-zone-dot{width:7px;height:7px;border-radius:50%;background:#5d8b73;box-shadow:0 0 0 4px rgba(93,139,115,.14)}
-.adult-zone-intro{padding:20px 18px;margin-bottom:10px;border-color:rgba(240,102,77,.2);background:linear-gradient(135deg,rgba(240,102,77,.11),rgba(255,253,247,.7))}
-.adult-zone-intro .eyebrow{font-size:8px;margin-bottom:7px}
-.adult-zone-intro h2{font-family:var(--serif);font-size:25px;line-height:1.3;letter-spacing:-.03em;margin:0 0 7px;color:var(--ink)}
-.adult-zone-intro p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.8}
-.adult-zone-rules{display:grid;gap:7px;margin-bottom:14px}
-.adult-zone-rule{display:flex;align-items:baseline;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,253,247,.55)}
-.adult-zone-rule b{font-family:var(--serif);font-size:15px;white-space:nowrap}
-.adult-zone-rule span{color:var(--muted);font-size:11.5px;line-height:1.6}
+.adult-zone-categories{display:grid;gap:10px;margin-bottom:16px}
+.adult-category-card{position:relative;display:block;overflow:hidden;padding:19px 20px 17px;border:1px solid rgba(23,61,53,.12);border-radius:20px;background:var(--cream);color:var(--ink)}
+.adult-category-code{display:block;margin-bottom:12px;font-size:9px;letter-spacing:.12em;font-weight:700;color:#73857b}
+.adult-category-glyph{position:absolute;right:19px;top:20px;font-size:46px;line-height:1;opacity:.16}
+.adult-category-card h2{font-family:var(--serif);font-size:32px;line-height:1.15;letter-spacing:-.04em;margin:0 0 4px}
+.adult-category-card p{font-size:12px;line-height:1.7;margin:0 0 12px;color:var(--muted)}
+.adult-category-go{font-size:11px;font-weight:700;color:var(--forest)}
+.adult-category-movies{background:linear-gradient(135deg,#173d35,#245a4d);color:#fffdf7;border-color:transparent}
+.adult-category-movies .adult-category-code,.adult-category-movies p{color:rgba(255,253,247,.73)}
+.adult-category-movies .adult-category-go{color:#ffd4bf}
+.adult-category-movies .adult-category-glyph{opacity:.25;color:#ffd4bf}
+.adult-category-dramas{background:linear-gradient(135deg,#f5dfd5,#fff7ea)}
+.adult-category-photos{background:linear-gradient(135deg,#dcebe2,#f7f3e7)}
+.adult-category-screen .display{max-width:470px}
+.adult-category-placeholder{padding:24px 20px;margin:16px 0;border-color:rgba(23,61,53,.14);background:linear-gradient(135deg,rgba(191,217,208,.28),rgba(255,253,247,.72))}
+.adult-category-placeholder .eyebrow{font-size:8px;margin-bottom:10px}
+.adult-category-placeholder-glyph{display:block;margin-bottom:12px;font-size:42px;line-height:1;color:#2d5f50}
+.adult-category-placeholder h2{font-family:var(--serif);font-size:25px;line-height:1.3;letter-spacing:-.03em;margin:0 0 7px}
+.adult-category-placeholder p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.8}
 .adult-zone-back{margin-top:12px}

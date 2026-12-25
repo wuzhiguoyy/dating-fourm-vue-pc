@@ -7,21 +7,33 @@
     </header>
     <div class="page">
       <div class="eyebrow">ADULTS ONLY · 成人区</div>
-      <h1 class="display">成年人之间，<br>把话说清楚。</h1>
+      <h1 class="display">今晚，<br>想看点什么？</h1>
       <p class="sub">只向达到所在国家或地区法定成年年龄的用户开放。</p>
       <div class="adult-zone-pass"><span class="adult-zone-dot"></span> 已确认达到法定成年年龄</div>
-      <div class="card adult-zone-intro">
-        <div class="eyebrow">ADULT ZONE</div>
-        <h2>坦诚一点，也安全一点。</h2>
-        <p>这里是成年人的交流空间。任何靠近，都以清楚、自愿、尊重边界为前提。</p>
-      </div>
-      <div class="adult-zone-rules">
-        <div class="adult-zone-rule"><b>先问，再靠近</b><span>只有明确、自愿的同意，才继续。</span></div>
-        <div class="adult-zone-rule"><b>尊重边界</b><span>不施压、不骚扰，不越过对方的底线。</span></div>
-        <div class="adult-zone-rule"><b>保护隐私</b><span>不要轻易公开住址、证件或财务信息。</span></div>
-      </div>
+      <nav class="adult-zone-categories" aria-label="成人区分类">
+        <a class="adult-category-card adult-category-movies" href="#/adult-movies">
+          <span class="adult-category-code">01 / MOVIES</span>
+          <span class="adult-category-glyph">▶</span>
+          <h2>电影</h2>
+          <p>今晚，看一部电影。</p>
+          <span class="adult-category-go">进入影院 ↗</span>
+        </a>
+        <a class="adult-category-card adult-category-dramas" href="#/adult-dramas">
+          <span class="adult-category-code">02 / SHORT DRAMAS</span>
+          <span class="adult-category-glyph">▤</span>
+          <h2>短剧</h2>
+          <p>一集接一集，停不下来。</p>
+          <span class="adult-category-go">开始追剧 ↗</span>
+        </a>
+        <a class="adult-category-card adult-category-photos" href="#/adult-photos">
+          <span class="adult-category-code">03 / GALLERY</span>
+          <span class="adult-category-glyph">◉</span>
+          <h2>美图</h2>
+          <p>让眼睛先心动一次。</p>
+          <span class="adult-category-go">看看美图 ↗</span>
+        </a>
+      </nav>
       <div class="alert-card">成人区仅限成年人。如你尚未达到所在国家和地区的法定成年年龄，请立即离开。</div>
-      <a class="btn btn-primary btn-block" href="#/discover-results">去看看同频的人</a>
       <div class="center adult-zone-back"><a class="link" href="#/discover">返回发现大厅</a></div>
     </div>
     <BottomNav active="discover" />
